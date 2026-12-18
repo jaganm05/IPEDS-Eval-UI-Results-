@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "source": {
+    "publisher": "U.S. Department of Education, NCES",
+    "product": "IPEDS Trend Generator",
+    "landing_url": "https://nces.ed.gov/ipeds/TrendGenerator/",
+    "answer_url": "https://nces.ed.gov/ipeds/TrendGenerator/app/answer/2/4",
+    "answer_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/answer?subjectId=2&questionId=4",
+    "trend_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/trend",
+    "trend_request": {
+      "subjectId": 2,
+      "questionId": 4,
+      "filters": []
+    },
+    "retrieved_at": "2026-08-15T11:54:24Z",
+    "answer_response_sha256": "7ef71d3931ca04d6752fd23c4d0ee7787015e3e68e059ca4aa0a9268984aff06",
+    "trend_response_sha256": "1b4a596bd27a0df4144dc4c6ccdef69b84bcee959a0500e6c81df65607b8ab1a"
+  },
+  "subject": {
+    "id": 2,
+    "name": "Student Enrollment"
+  },
+  "question": {
+    "id": 4,
+    "text": "How many degree-seeking undergraduate students are enrolled in postsecondary institutions as transfer-in students in the fall?",
+    "description": "Select this question to see the number of degree/certificate-seeking undergraduate students that have enrolled in postsecondary institutions in the United States as transfer-in students in the fall of a given year. These are students who are new to an institution, but have enrolled in postsecondary education before. Data include students who have enrolled for credit in the fall of an academic year.",
+    "short_label": "Number of students",
+    "data_year_label": "Fall",
+    "requires_rounding": false,
+    "composite_answer": false,
+    "composite_answer_labels": "",
+    "has_constant_dollars": false,
+    "current_question_year": {
+      "questionId": 4,
+      "tableName": "TG_VIEW_EFRACE_FTPT_2024 INNER JOIN HD2024 ON TG_VIEW_EFRACE_FTPT_2024.UNITID = HD2024.UNITID",
+      "year": "2024",
+      "dataYear": "2024",
+      "selectList": "SUM(isnull(EFRACET,0))",
+      "conditionClause": "(EFLevel = '35') and (SECTOR <> 0) AND (PSET4FLG IN ('1','3'))  AND (ACT IN ('A', 'N', 'R', 'M'))  AND OBEREG <> 9",
+      "tableNameExt": "",
+      "yearExt": "",
+      "dataYearExt": "",
+      "selectListExt": "",
+      "conditionClauseExt": ""
+    }
+  },
+  "table": {
+    "caption": "Number of degree-seeking undergraduate students enrolled in postsecondary institutions in the fall who are transfer-in students",
+    "columns": [
+      "Year",
+      "Number of degree-seeking undergraduate students enrolled in postsecondary institutions in the fall who are transfer-in students"
+    ],
+    "rows": [
+      [
+        "2024",
+        "1277289"
+      ],
+      [
+        "2023",
+        "1237449"
+      ],
+      [
+        "2022",
+        "1183185"
+      ],
+      [
+        "2021",
+        "1231059"
+      ],
+      [
+        "2020",
+        "1249441"
+      ],
+      [
+        "2019",
+        "1360810"
+      ],
+      [
+        "2018",
+        "1392418"
+      ],
+      [
+        "2017",
+        "1369397"
+      ],
+      [
+        "2016",
+        "1363132"
+      ],
+      [
+        "2015",
+        "1423992"
+      ],
+      [
+        "2014",
+        "1473870"
+      ],
+      [
+        "2013",
+        "1481204"
+      ],
+      [
+        "2012",
+        "1523717"
+      ],
+      [
+        "2011",
+        "1547436"
+      ],
+      [
+        "2010",
+        "1537429"
+      ],
+      [
+        "2009",
+        "1460810"
+      ],
+      [
+        "2008",
+        "1355224"
+      ],
+      [
+        "2007",
+        "1176024"
+      ],
+      [
+        "2006",
+        "745744"
+      ]
+    ]
+  },
+  "footnotes": [
+    "This table presents data collected from Title IV institutions in the United States. Prior to Fall 2010, the data include only Title IV primarily postsecondary institutions.",
+    "SOURCE: U.S. Department of Education, National Center for Education Statistics, Integrated Postsecondary Education Data System (IPEDS), Fall Enrollment component final data (2006 - 2023) and provisional data (2024)."
+  ]
+}

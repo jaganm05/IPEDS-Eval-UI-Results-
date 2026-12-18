@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "source": {
+    "publisher": "U.S. Department of Education, NCES",
+    "product": "IPEDS Trend Generator",
+    "landing_url": "https://nces.ed.gov/ipeds/TrendGenerator/",
+    "answer_url": "https://nces.ed.gov/ipeds/TrendGenerator/app/answer/2/43",
+    "answer_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/answer?subjectId=2&questionId=43",
+    "trend_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/trend",
+    "trend_request": {
+      "subjectId": 2,
+      "questionId": 43,
+      "filters": []
+    },
+    "retrieved_at": "2026-08-15T11:54:24Z",
+    "answer_response_sha256": "b03f54446dad63a45d11c80ba39498cd07ff7f8bc31e5d679b31276c0ae6e326",
+    "trend_response_sha256": "69c2e3b1d6120a1a61319167dd3fbfd7093eaee6604944d7bc63add9cc9c06cc"
+  },
+  "subject": {
+    "id": 2,
+    "name": "Student Enrollment"
+  },
+  "question": {
+    "id": 43,
+    "text": "How many full-time equivalent students enroll in postsecondary institutions annually?",
+    "description": "Select this question to see the number of full-time equivalent students enroll in postsecondary institutions annually",
+    "short_label": "Number of students",
+    "data_year_label": "Year",
+    "requires_rounding": false,
+    "composite_answer": false,
+    "composite_answer_labels": "",
+    "has_constant_dollars": false,
+    "current_question_year": {
+      "questionId": 43,
+      "tableName": "EFIA2024 INNER JOIN HD2024 on EFIA2024.unitid=HD2024.unitid",
+      "year": "2024",
+      "dataYear": "2023-24",
+      "selectList": "sum(isnull(FTEUG, 0) + isnull(FTEGD, 0) + isnull(FTEDPP, 0))",
+      "conditionClause": "PSET4FLG in (1,3) AND ACT IN ('A', 'R', 'N', 'M') AND SECTOR <>0 AND OBEREG <> 9",
+      "tableNameExt": "",
+      "yearExt": "",
+      "dataYearExt": "",
+      "selectListExt": "",
+      "conditionClauseExt": ""
+    }
+  },
+  "table": {
+    "caption": "Number of full-time equivalent students enroll in postsecondary institutions annually",
+    "columns": [
+      "Year",
+      "Number of full-time equivalent students enroll in postsecondary institutions annually"
+    ],
+    "rows": [
+      [
+        "2023-24",
+        "16124697"
+      ],
+      [
+        "2022-23",
+        "15641663"
+      ],
+      [
+        "2021-22",
+        "15684500"
+      ],
+      [
+        "2020-21",
+        "16089127"
+      ],
+      [
+        "2019-20",
+        "16464070"
+      ],
+      [
+        "2018-19",
+        "16501208"
+      ],
+      [
+        "2017-18",
+        "16488311"
+      ],
+      [
+        "2016-17",
+        "16606009"
+      ],
+      [
+        "2015-16",
+        "16712769"
+      ],
+      [
+        "2014-15",
+        "17001564"
+      ],
+      [
+        "2013-14",
+        "17310964"
+      ],
+      [
+        "2012-13",
+        "17516375"
+      ],
+      [
+        "2011-12",
+        "18119554"
+      ],
+      [
+        "2010-11",
+        "18343423"
+      ],
+      [
+        "2009-10",
+        "17841164"
+      ]
+    ]
+  },
+  "footnotes": [
+    "This table presents data collected from Title IV institutions in the United States.",
+    "This is the full-time equivalent enrollment at institutions from July 1 of one year through June 30 of the next. Prior to 2010-11, institutions could choose to report on the 12-month period between July 1 and June 30 or September 1 and August 31. The full-time-equivalent (FTE) enrollment displayed in this table is calculated from institutions’ instructional activity over a 12-month period. For institutions following a quarter calendar system, 45 undergraduate credit hours is considered one undergraduate FTE and 36 graduate credit hours is considered one graduate FTE. For institutions following a semester, trimester, 4-1-4, or other academic year calendar system, 30 undergraduate credit hours is considered one undergraduate FTE and 24 graduate credit hours is considered one graduate FTE. For all calendar systems (both academic year-based systems and continuous enrollment systems), 900 undergraduate contact hours is considered one undergraduate FTE. Definitions for terms used in this table may be found in the IPEDS online glossary located at https://surveys.nces.ed.gov/ipeds/VisGlossaryAll.aspx.",
+    "SOURCE: U.S. Department of Education, National Center for Education Statistics, Integrated Postsecondary Education Data System (IPEDS), 12-month Enrollment component final data (2009-10 - 2022-23) and provisional data (2023-24)."
+  ]
+}

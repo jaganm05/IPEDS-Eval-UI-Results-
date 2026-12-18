@@ -1,0 +1,23 @@
+Traceback (most recent call last):
+  File "C:\Users\jagml\AppData\Roaming\uv\tools\harbor\Lib\site-packages\harbor\trial\trial.py", line 614, in run
+    await self._prepare()
+  File "C:\Users\jagml\AppData\Roaming\uv\tools\harbor\Lib\site-packages\harbor\trial\trial.py", line 664, in _prepare
+    await self._setup_agent()
+  File "C:\Users\jagml\AppData\Roaming\uv\tools\harbor\Lib\site-packages\harbor\trial\trial.py", line 1931, in _setup_agent
+    await asyncio.wait_for(
+  File "C:\Users\jagml\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\asyncio\tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "C:\Users\jagml\AppData\Roaming\uv\tools\harbor\Lib\site-packages\harbor\agents\installed\base.py", line 1196, in setup
+    await self.install(environment)
+  File "C:\Users\jagml\AppData\Roaming\uv\tools\harbor\Lib\site-packages\harbor\agents\installed\claude_code.py", line 732, in install
+    await self.exec_as_agent(
+  File "C:\Users\jagml\AppData\Roaming\uv\tools\harbor\Lib\site-packages\harbor\agents\installed\base.py", line 1126, in exec_as_agent
+    return await self._exec(
+           ^^^^^^^^^^^^^^^^^
+  File "C:\Users\jagml\AppData\Roaming\uv\tools\harbor\Lib\site-packages\harbor\agents\installed\base.py", line 1093, in _exec
+    raise self._classify_exec_error(command, result)
+harbor.agents.installed.base.NetworkConnectionError: Command failed (exit 18): set -euo pipefail; curl -fsSL https://downloads.claude.ai/claude-code-releases/bootstrap.sh | bash -s -- 2.1.237 && echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc && export PATH="$HOME/.local/bin:$PATH" && claude --version
+stdout: curl: (18) HTTP/2 stream 1 was not closed cleanly before end of the underlying stream
+
+stderr: None

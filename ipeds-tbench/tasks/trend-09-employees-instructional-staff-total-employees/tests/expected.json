@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "source": {
+    "publisher": "U.S. Department of Education, NCES",
+    "product": "IPEDS Trend Generator",
+    "landing_url": "https://nces.ed.gov/ipeds/TrendGenerator/",
+    "answer_url": "https://nces.ed.gov/ipeds/TrendGenerator/app/answer/5/30",
+    "answer_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/answer?subjectId=5&questionId=30",
+    "trend_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/trend",
+    "trend_request": {
+      "subjectId": 5,
+      "questionId": 30,
+      "filters": []
+    },
+    "retrieved_at": "2026-08-15T11:54:24Z",
+    "answer_response_sha256": "35d4666f516fb713eeb9b98fe50b67ca385b8ab5aacfbb90dbf25b96221950fc",
+    "trend_response_sha256": "da9e6f418f951c11d61751bdf3ce169dc0e2236698486035578f6c12261d473e"
+  },
+  "subject": {
+    "id": 5,
+    "name": "Employees and Instructional Staff"
+  },
+  "question": {
+    "id": 30,
+    "text": "How many people are employed by postsecondary institutions?",
+    "description": "Select this question to see the number of staff employed by postsecondary institutions during the fall of a given year. The data include both full-time and part-time staff.",
+    "short_label": "Number of people",
+    "data_year_label": "Fall",
+    "requires_rounding": false,
+    "composite_answer": false,
+    "composite_answer_labels": "",
+    "has_constant_dollars": false,
+    "current_question_year": {
+      "questionId": 30,
+      "tableName": "TG_HR_FTPT_MED2024 INNER JOIN HD2024 ON TG_HR_FTPT_MED2024.unitid = HD2024.unitid",
+      "year": "2024",
+      "dataYear": "2024",
+      "selectList": "SUM(ISNULL(EAPTOT,0))",
+      "conditionClause": "(PSET4FLG IN ('1','3')) AND (ACT IN ('A', 'N', 'R', 'M')) AND (OBEREG <> 9)",
+      "tableNameExt": "",
+      "yearExt": "",
+      "dataYearExt": "",
+      "selectListExt": "",
+      "conditionClauseExt": ""
+    }
+  },
+  "table": {
+    "caption": "Number of people employed by postsecondary institutions",
+    "columns": [
+      "Year",
+      "Number of people employed by postsecondary institutions"
+    ],
+    "rows": [
+      [
+        "2024",
+        "4114069"
+      ],
+      [
+        "2023",
+        "4027816"
+      ],
+      [
+        "2022",
+        "3932874"
+      ],
+      [
+        "2021",
+        "3873739"
+      ],
+      [
+        "2020",
+        "3868066"
+      ],
+      [
+        "2019",
+        "4023596"
+      ],
+      [
+        "2018",
+        "3986129"
+      ],
+      [
+        "2017",
+        "3979018"
+      ],
+      [
+        "2016",
+        "3970842"
+      ],
+      [
+        "2015",
+        "3981632"
+      ],
+      [
+        "2014",
+        "4128462"
+      ],
+      [
+        "2013",
+        "3969226"
+      ],
+      [
+        "2012",
+        "3967124"
+      ],
+      [
+        "2011",
+        "3921675"
+      ],
+      [
+        "2010",
+        "3893998"
+      ],
+      [
+        "2009",
+        "3795744"
+      ],
+      [
+        "2008",
+        "3709484"
+      ],
+      [
+        "2007",
+        "3631229"
+      ],
+      [
+        "2006",
+        "3536766"
+      ],
+      [
+        "2005",
+        "3452678"
+      ],
+      [
+        "2004",
+        "3335869"
+      ],
+      [
+        "2003",
+        "3252226"
+      ],
+      [
+        "2002",
+        "3212196"
+      ]
+    ]
+  },
+  "footnotes": [
+    "This table presents data collected from Title IV degree-granting institutions in the United States. Prior to Fall 2010, the data include only Title IV primarily postsecondary institutions.",
+    "SOURCE: U.S. Department of Education, National Center for Education Statistics, Integrated Postsecondary Education Data System (IPEDS), Human Resources component final data (fall 2002 - 2023) and provisional data (fall 2024)."
+  ]
+}

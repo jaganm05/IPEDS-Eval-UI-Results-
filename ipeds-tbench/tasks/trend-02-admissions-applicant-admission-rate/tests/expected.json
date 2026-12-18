@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "source": {
+    "publisher": "U.S. Department of Education, NCES",
+    "product": "IPEDS Trend Generator",
+    "landing_url": "https://nces.ed.gov/ipeds/TrendGenerator/",
+    "answer_url": "https://nces.ed.gov/ipeds/TrendGenerator/app/answer/10/102",
+    "answer_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/answer?subjectId=10&questionId=102",
+    "trend_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/trend",
+    "trend_request": {
+      "subjectId": 10,
+      "questionId": 102,
+      "filters": []
+    },
+    "retrieved_at": "2026-08-15T11:54:24Z",
+    "answer_response_sha256": "7aa8b2fe9c89e4af16e0d5c8c157e3c572ddfb9336d398c80c7a4a846c4dd75e",
+    "trend_response_sha256": "083534a60d0bc547331d3a973239715a09185836f4be8f79dc1e0be3ad6b171e"
+  },
+  "subject": {
+    "id": 10,
+    "name": "Admissions"
+  },
+  "question": {
+    "id": 102,
+    "text": "What is the percent of first-time, degree/certificate-seeking undergraduate applicants to postsecondary institutions who were granted admission to enroll in the fall?",
+    "description": "Select this question to see  the percent of first-time degree/certificate-seeking undergraduate applicants to postsecondary institution without an open admissions policy in the United States that were granted admission to enroll in the fall of a given year. Individuals may apply to and be admitted at more than one postsecondary institution, and the counts of admitted applicants are aggregated across institutions and may include duplicated applicants.",
+    "short_label": "Percent of applicants admitted",
+    "data_year_label": "Fall",
+    "requires_rounding": false,
+    "composite_answer": false,
+    "composite_answer_labels": "",
+    "has_constant_dollars": false,
+    "current_question_year": {
+      "questionId": 102,
+      "tableName": "ADM2024 INNER JOIN HD2024 ON HD2024.UNITID = ADM2024.UNITID",
+      "year": "2024",
+      "dataYear": "2024",
+      "selectList": "Case when sum(APPLCN) >0 then cast(round(cast(   Sum( ADMSSN) as decimal) /  cast(sum(APPLCN) as decimal)*100,1) as numeric(36,1)) else null end",
+      "conditionClause": "(SECTOR <> 0) AND (PSET4FLG IN ('1','3'))  AND (ACT IN ('A', 'N', 'R', 'M'))  AND (OBEREG <> 9)",
+      "tableNameExt": "",
+      "yearExt": "",
+      "dataYearExt": "",
+      "selectListExt": "",
+      "conditionClauseExt": ""
+    }
+  },
+  "table": {
+    "caption": "Percent of first-time, degree/certificate-seeking applicants to postsecondary institutions who were granted admission to enroll in the fall",
+    "columns": [
+      "Year",
+      "Percent of first-time, degree/certificate-seeking applicants to postsecondary institutions who were granted admission to enroll in the fall"
+    ],
+    "rows": [
+      [
+        "2024",
+        "59"
+      ],
+      [
+        "2023",
+        "58.4"
+      ],
+      [
+        "2022",
+        "58.6"
+      ],
+      [
+        "2021",
+        "60.2"
+      ],
+      [
+        "2020",
+        "60.7"
+      ],
+      [
+        "2019",
+        "56.8"
+      ],
+      [
+        "2018",
+        "55.8"
+      ],
+      [
+        "2017",
+        "56.3"
+      ],
+      [
+        "2016",
+        "55.8"
+      ],
+      [
+        "2015",
+        "55.8"
+      ],
+      [
+        "2014",
+        "56"
+      ]
+    ]
+  },
+  "footnotes": [
+    "Notes: This table presents data collected from Title IV institutions that do not have an open admissions policy in the United States. Individuals may apply to and be admitted at more than one postsecondary institution. The counts and percentages of admitted applicants are aggregated across institutions and may include duplicated applicants.",
+    "SOURCE: U.S. Department of Education, National Center for Education Statistics, Integrated Postsecondary Education Data System (IPEDS), Admissions component final data (fall 2014 - 2023) and provisional data (fall 2024)."
+  ]
+}

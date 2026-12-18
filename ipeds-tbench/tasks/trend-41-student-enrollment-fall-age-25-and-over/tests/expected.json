@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "source": {
+    "publisher": "U.S. Department of Education, NCES",
+    "product": "IPEDS Trend Generator",
+    "landing_url": "https://nces.ed.gov/ipeds/TrendGenerator/",
+    "answer_url": "https://nces.ed.gov/ipeds/TrendGenerator/app/answer/2/8",
+    "answer_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/answer?subjectId=2&questionId=8",
+    "trend_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/trend",
+    "trend_request": {
+      "subjectId": 2,
+      "questionId": 8,
+      "filters": []
+    },
+    "retrieved_at": "2026-08-15T11:54:24Z",
+    "answer_response_sha256": "34a9d73ad8df9e28dec3fd884112e668a7c59cd1a7cfbc699e85e9df114ae78f",
+    "trend_response_sha256": "cca1f38983650aed76fb700c8380a2c22e4e41936e8c864c8659daaaa6a588b7"
+  },
+  "subject": {
+    "id": 2,
+    "name": "Student Enrollment"
+  },
+  "question": {
+    "id": 8,
+    "text": "How many students ages 25 and over enroll in postsecondary institutions in the fall?",
+    "description": "Select this question to see the number of students ages 25 and over that have enrolled in postsecondary institutions in the United States in the fall of a given year.  While the 25 and over group is the initial focus of this question, all collected age categories from under 18 through 65 and over are available using the build table function.  Trends are only available for odd-numbered years from 2003 because the reporting of enrollment by age are only required in odd-numbered years. Data include students who have enrolled for credit in the fall of an academic year.",
+    "short_label": "Number of students",
+    "data_year_label": "Fall",
+    "requires_rounding": false,
+    "composite_answer": true,
+    "composite_answer_labels": "25 and above|all ages",
+    "has_constant_dollars": false,
+    "current_question_year": {
+      "questionId": 8,
+      "tableName": "HD2023 inner join  dbo.TG_VIEW_EFB_2023 on TG_VIEW_EFB_2023.unitId= Hd2023.unitId",
+      "year": "2023",
+      "dataYear": "2023",
+      "selectList": "sum(EFAGE_T_T )",
+      "conditionClause": "lstudy in (2,5) and EFBAGE in (8,9,10,11,12,13) and PSET4FLG IN (1,3) AND ACT IN ('A', 'R', 'N', 'M') AND SECTOR <>0 AND OBEREG <> 9",
+      "tableNameExt": "HD2023 inner join  dbo.TG_VIEW_EFB_2023  on TG_VIEW_EFB_2023.unitId= Hd2023.unitId",
+      "yearExt": "2023",
+      "dataYearExt": "",
+      "selectListExt": "sum(EFAGE_T_T )",
+      "conditionClauseExt": "lstudy in (2,5) and EFBAGE in (3,4,5,6,8,9,10,11,12,13,14 ) and PSET4FLG IN (1,3) AND ACT IN ('A', 'R', 'N', 'M') AND SECTOR <>0 AND OBEREG <> 9"
+    }
+  },
+  "table": {
+    "caption": "Number of students, by age category, enrolled in postsecondary institutions in the fall",
+    "columns": [
+      "Year",
+      "25 and above",
+      "all ages"
+    ],
+    "rows": [
+      [
+        "2023",
+        "6269521",
+        "19426353"
+      ],
+      [
+        "2021",
+        "6423104",
+        "19034838"
+      ],
+      [
+        "2019",
+        "6692148",
+        "19999916"
+      ],
+      [
+        "2017",
+        "6932344",
+        "20151151"
+      ],
+      [
+        "2015",
+        "7336110",
+        "20400164"
+      ],
+      [
+        "2013",
+        "7882440",
+        "20848050"
+      ],
+      [
+        "2011",
+        "8542001",
+        "21573798"
+      ],
+      [
+        "2009",
+        "8157230",
+        "20853423"
+      ],
+      [
+        "2007",
+        "7063854",
+        "18677469"
+      ],
+      [
+        "2005",
+        "6872609",
+        "17908209"
+      ],
+      [
+        "2003",
+        "6730506",
+        "17330775"
+      ]
+    ]
+  },
+  "footnotes": [
+    "SOURCE: U.S. Department of Education, National Center for Education Statistics, Integrated Postsecondary Education Data System (IPEDS), Fall Enrollment component final data (2003 - 2023).",
+    "This table presents data collected from Title IV institutions in the United States. Prior to Fall 2010, the data include only Title IV primarily postsecondary institutions. \r\nFall enrollment by age of student is collected annually, but institutions are required to respond only in odd-numbered years."
+  ]
+}

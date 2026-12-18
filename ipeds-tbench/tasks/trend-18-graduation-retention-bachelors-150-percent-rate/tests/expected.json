@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "source": {
+    "publisher": "U.S. Department of Education, NCES",
+    "product": "IPEDS Trend Generator",
+    "landing_url": "https://nces.ed.gov/ipeds/TrendGenerator/",
+    "answer_url": "https://nces.ed.gov/ipeds/TrendGenerator/app/answer/7/20",
+    "answer_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/answer?subjectId=7&questionId=20",
+    "trend_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/trend",
+    "trend_request": {
+      "subjectId": 7,
+      "questionId": 20,
+      "filters": []
+    },
+    "retrieved_at": "2026-08-15T11:54:24Z",
+    "answer_response_sha256": "63a7146457bfac06ac59d158f13ae74f9e243f4c716272c1c47742c21a229a7c",
+    "trend_response_sha256": "39e3ef81048c1679820ca54026bec7d1cb685ff9dd6519c3797715ae1601c90a"
+  },
+  "subject": {
+    "id": 7,
+    "name": "Graduation and Retention Rates"
+  },
+  "question": {
+    "id": 20,
+    "text": "What is the graduation rate within 150% of normal time for bachelor’s or equivalent degree-seeking undergraduate students who received a bachelor’s or equivalent degree at 4-year postsecondary institutions?",
+    "description": "Select this question to see the percent of undergraduate students who have completed a bachelor's or equivalent degree within 150% of the normal time to complete that program at 4-year institutions. Results include the cohort of students who were full-time, first-time undergraduates intending to earn a Bachelor's degree and started their program six years before the data were reported (i.e., the status of students who were full-time, first-time in 2010 is reported in the 2016-17 collection year).",
+    "short_label": "Graduation rate",
+    "data_year_label": "Cohort Year",
+    "requires_rounding": false,
+    "composite_answer": false,
+    "composite_answer_labels": "",
+    "has_constant_dollars": false,
+    "current_question_year": {
+      "questionId": 20,
+      "tableName": "HD2024 INNER JOIN TG_VIEW_BGRS2024 ON HD2024.UNITID = TG_VIEW_BGRS2024.UNITID",
+      "year": "2024",
+      "dataYear": "2018",
+      "selectList": "CAST((SUM(CBGRRACE11T))*100.0/(nullif(SUM(ACBGRRACE11T),0)) as decimal(4,1))",
+      "conditionClause": "(PSET4FLG IN (1,3)) AND (OBEREG <> 9) AND ACBGRRACE11T>0",
+      "tableNameExt": "",
+      "yearExt": "",
+      "dataYearExt": "",
+      "selectListExt": "",
+      "conditionClauseExt": ""
+    }
+  },
+  "table": {
+    "caption": "Graduation rate within 150% of normal time for bachelor's or equivalent degree-seeking undergraduate students who received a bachelor’s or equivalent degree at 4-year postsecondary institutions.",
+    "columns": [
+      "Year",
+      "Graduation rate within 150% of normal time for bachelor's or equivalent degree-seeking undergraduate students who received a bachelor’s or equivalent degree at 4-year postsecondary institutions."
+    ],
+    "rows": [
+      [
+        "2018",
+        "64.8"
+      ],
+      [
+        "2017",
+        "64.6"
+      ],
+      [
+        "2016",
+        "64.6"
+      ],
+      [
+        "2015",
+        "64.6"
+      ],
+      [
+        "2014",
+        "64"
+      ],
+      [
+        "2013",
+        "63.4"
+      ],
+      [
+        "2012",
+        "62.4"
+      ],
+      [
+        "2011",
+        "60.4"
+      ],
+      [
+        "2010",
+        "59.7"
+      ],
+      [
+        "2009",
+        "59.4"
+      ],
+      [
+        "2008",
+        "59.6"
+      ],
+      [
+        "2007",
+        "59.4"
+      ],
+      [
+        "2006",
+        "59.2"
+      ],
+      [
+        "2005",
+        "58.6"
+      ],
+      [
+        "2004",
+        "58.4"
+      ],
+      [
+        "2003",
+        "57.8"
+      ],
+      [
+        "2002",
+        "57.4"
+      ],
+      [
+        "2001",
+        "57.4"
+      ],
+      [
+        "2000",
+        "57.6"
+      ],
+      [
+        "1999",
+        "57.1"
+      ],
+      [
+        "1998",
+        "56.4"
+      ],
+      [
+        "1997",
+        "56"
+      ],
+      [
+        "1996",
+        "55.4"
+      ]
+    ]
+  },
+  "footnotes": [
+    "For 4-year institutions, 150% of normal time is equivalent to taking 6 years to complete the bachelor’s degree or equivalent.",
+    "This table presents data collected from Title IV institutions in the United States. Prior to cohort year 2004, the data include only Title IV primarily postsecondary institutions.",
+    "SOURCE: U.S. Department of Education, National Center for Education Statistics, Integrated Postsecondary Education Data System (IPEDS), Graduation Rates component  final data (2002 - 2023) and provisional data (2024)."
+  ]
+}

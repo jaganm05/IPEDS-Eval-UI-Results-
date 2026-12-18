@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "source": {
+    "publisher": "U.S. Department of Education, NCES",
+    "product": "IPEDS Trend Generator",
+    "landing_url": "https://nces.ed.gov/ipeds/TrendGenerator/",
+    "answer_url": "https://nces.ed.gov/ipeds/TrendGenerator/app/answer/9/39",
+    "answer_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/answer?subjectId=9&questionId=39",
+    "trend_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/trend",
+    "trend_request": {
+      "subjectId": 9,
+      "questionId": 39,
+      "filters": []
+    },
+    "retrieved_at": "2026-08-15T11:54:24Z",
+    "answer_response_sha256": "db3be078738ef1888e3b67f8945e7cea6d8eb51dfd2227d0fa386f3617fb70ac",
+    "trend_response_sha256": "841dddbaa13c3f874516152dd6a6342dd18ea02a2922e398cbabbc6bc72bac31"
+  },
+  "subject": {
+    "id": 9,
+    "name": "Institutional Expenses"
+  },
+  "question": {
+    "id": 39,
+    "text": "What are the expenses (in thousands) of public postsecondary institutions using GASB standards?",
+    "description": "Select this question to see the expenses of public postsecondary institutions that report to IPEDS according to GASB accounting standards. Public institutions that report according to FASB accounting standards are excluded from these figures. Data include all expenses for a given fiscal year.",
+    "short_label": "Expenses (in thousands)",
+    "data_year_label": "Fiscal year",
+    "requires_rounding": true,
+    "composite_answer": false,
+    "composite_answer_labels": "",
+    "has_constant_dollars": true,
+    "current_question_year": {
+      "questionId": 39,
+      "tableName": "F2324_F1A INNER JOIN HD2024 ON F2324_F1A.UNITID = HD2024.UNITID",
+      "year": "2024",
+      "dataYear": "2024",
+      "selectList": "ROUND(SUM(ISNULL(F1C191,0))/1000,0)",
+      "conditionClause": "(OBEREG <> 9) AND (PSET4FLG IN (1,3)) AND (ACT IN ('A', 'N', 'R', 'M')) AND (CONTROL = 1)",
+      "tableNameExt": "",
+      "yearExt": "",
+      "dataYearExt": "",
+      "selectListExt": "",
+      "conditionClauseExt": ""
+    }
+  },
+  "table": {
+    "caption": "Expenses (in thousands) of public postsecondary institutions using GASB standards",
+    "columns": [
+      "Year",
+      "Expenses (in thousands) of public postsecondary institutions using GASB standards"
+    ],
+    "rows": [
+      [
+        "2024",
+        "499543441"
+      ],
+      [
+        "2023",
+        "463562574"
+      ],
+      [
+        "2022",
+        "440467132"
+      ],
+      [
+        "2021",
+        "407105074"
+      ],
+      [
+        "2020",
+        "406201119"
+      ],
+      [
+        "2019",
+        "388910806"
+      ],
+      [
+        "2018",
+        "374909469"
+      ],
+      [
+        "2017",
+        "360815833"
+      ],
+      [
+        "2016",
+        "344383853"
+      ],
+      [
+        "2015",
+        "325906087"
+      ],
+      [
+        "2014",
+        "314790211"
+      ],
+      [
+        "2013",
+        "302689450"
+      ],
+      [
+        "2012",
+        "297093995"
+      ],
+      [
+        "2011",
+        "288955697"
+      ],
+      [
+        "2010",
+        "274056414"
+      ]
+    ]
+  },
+  "footnotes": [
+    "This table presents data collected from Title IV institutions in the United States.",
+    "noadjust|Amounts displayed are in current dollars.",
+    "SOURCE: U.S. Department of Education, National Center for Education Statistics, Integrated Postsecondary Education Data System (IPEDS), Finance component  final data ( fiscal years 2010 - 2023) and provisional data (fiscal year 2024).",
+    "calendar|All amounts prior to fiscal year  2024 were converted to 2023 dollars using the average Consumer Price Index values for the 12-month periods ending in December.",
+    "academic|All amounts prior to fiscal year 2024 were converted to 2023-24 dollars using the average Consumer Price Index values for the 12-month periods beginning in July and ending in June."
+  ]
+}

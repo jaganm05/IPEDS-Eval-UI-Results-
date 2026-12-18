@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "source": {
+    "publisher": "U.S. Department of Education, NCES",
+    "product": "IPEDS Trend Generator",
+    "landing_url": "https://nces.ed.gov/ipeds/TrendGenerator/",
+    "answer_url": "https://nces.ed.gov/ipeds/TrendGenerator/app/answer/12/200",
+    "answer_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/answer?subjectId=12&questionId=200",
+    "trend_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/trend",
+    "trend_request": {
+      "subjectId": 12,
+      "questionId": 200,
+      "filters": []
+    },
+    "retrieved_at": "2026-08-15T11:54:24Z",
+    "answer_response_sha256": "aeb6726b5b36ae3de94db0f706f74f4015d17dc10dd4ff213d20dfddcd434320",
+    "trend_response_sha256": "d6834163e4940527dfe473353b8f8135984b85d7ab76b046c012c14740fd4471"
+  },
+  "subject": {
+    "id": 12,
+    "name": "Outcome Measures"
+  },
+  "question": {
+    "id": 200,
+    "text": "What is the percent of undergraduate degree/certificate-seeking entering students who completed an award within 8 years at degree-granting postsecondary institutions?",
+    "description": "Select this question to see the percent of undergraduate degree/certificate-seeking entering students who completed an award within 8 years after first entering a degree-granting postsecondary institution. Percentages by award level are available for students who completed an award. For students who did not receive an award, percentages of those still enrolled at the same institution or that transferred to another institution are available. Results can be tabulated for entering students receiving and not receiving a Pell Grant for the following 4 cohorts: first-time, full-time; first-time, part-time; non-first-time, full-time; and non-first-time, part-time.\r\n  \r\nThe Outcomes Measure survey tracks students who entered an institution any time between July 1 and June 30 and reports their completion/enrollment status eight years after first-entering as of the August 31 status date. For example, the 2019 Outcome Measures survey includes any degree/certificate-seeking undergraduate student who entered the institution between July 1, 2011 and June 30, 2012 and reports the completion/enrollment status as of August 31, 2019.\r\n",
+    "short_label": "Percent of students",
+    "data_year_label": "Cohort Year",
+    "requires_rounding": false,
+    "composite_answer": false,
+    "composite_answer_labels": "0",
+    "has_constant_dollars": false,
+    "current_question_year": {
+      "questionId": 200,
+      "tableName": "TG_View_OM2024 INNER JOIN HD2024 on TG_View_OM2024.unitid=HD2024.unitid",
+      "year": "2024",
+      "dataYear": "2016-17",
+      "selectList": "Round(cast(Sum(OMAWDN8) as float) / nullif(sum(OMACHRT),0)*100 ,1)",
+      "conditionClause": "OMCHRT=50 and PSET4FLG in (1,3) and obereg<>9 and sector>0",
+      "tableNameExt": "",
+      "yearExt": "",
+      "dataYearExt": "",
+      "selectListExt": "",
+      "conditionClauseExt": ""
+    }
+  },
+  "table": {
+    "caption": "Percent of undergraduate degree/certificate-seeking entering students ",
+    "columns": [
+      "Year",
+      "Percent of undergraduate degree/certificate-seeking entering students "
+    ],
+    "rows": [
+      [
+        "2016-17",
+        "47.3"
+      ],
+      [
+        "2015-16",
+        "46.1"
+      ],
+      [
+        "2014-15",
+        "45"
+      ],
+      [
+        "2013-14",
+        "42.8"
+      ],
+      [
+        "2012-13",
+        "40.7"
+      ],
+      [
+        "2011-12",
+        "38.9"
+      ],
+      [
+        "2010-11",
+        "38"
+      ],
+      [
+        "2009-10",
+        "37.2"
+      ]
+    ]
+  },
+  "footnotes": [
+    "This table presents data collected from Title IV degree-granting institutions in the United States.",
+    "SOURCE: U.S. Department of Education, National Center for Education Statistics, Integrated Postsecondary Education Data System (IPEDS), Outcome Measures component final data (2017 - 2023) and provisional data (2024)."
+  ]
+}

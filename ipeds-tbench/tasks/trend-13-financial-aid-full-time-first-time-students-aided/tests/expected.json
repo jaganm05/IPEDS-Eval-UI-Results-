@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "source": {
+    "publisher": "U.S. Department of Education, NCES",
+    "product": "IPEDS Trend Generator",
+    "landing_url": "https://nces.ed.gov/ipeds/TrendGenerator/",
+    "answer_url": "https://nces.ed.gov/ipeds/TrendGenerator/app/answer/8/25",
+    "answer_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/answer?subjectId=8&questionId=25",
+    "trend_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/trend",
+    "trend_request": {
+      "subjectId": 8,
+      "questionId": 25,
+      "filters": []
+    },
+    "retrieved_at": "2026-08-15T11:54:24Z",
+    "answer_response_sha256": "cacacb704b20178a9e89e1168e533e3f9b7811418154b68a2f0f08b533890595",
+    "trend_response_sha256": "87f157680eb833bb20e2bd5061004d72ae02f4701160718600bf9e50e6e7d63b"
+  },
+  "subject": {
+    "id": 8,
+    "name": "Financial Aid"
+  },
+  "question": {
+    "id": 25,
+    "text": "How many full-time, first-time students were awarded financial aid?",
+    "description": "Select this question to see the number of full-time, first-time degree/certificate-seeking undergraduate students that were awarded any financial aid in a given year. The data include students who have had no previous postsecondary experience and who were awarded Federal Work Study, any loans to students or grant or scholarship aid from the federal government, state/local government, or the institution.",
+    "short_label": "Number of students",
+    "data_year_label": "Aid year",
+    "requires_rounding": false,
+    "composite_answer": false,
+    "composite_answer_labels": "",
+    "has_constant_dollars": false,
+    "current_question_year": {
+      "questionId": 25,
+      "tableName": "SFA2324 INNER JOIN HD2024 ON HD2024.UNITID = SFA2324.UNITID",
+      "year": "2024",
+      "dataYear": "2023-24",
+      "selectList": "SUM(ANYAIDN)",
+      "conditionClause": "PSET4FLG IN (1,3) AND ACT IN ('A', 'R', 'N', 'M') AND SECTOR <>0 AND OBEREG <> 9 AND (ANYAIDN is not null)",
+      "tableNameExt": "",
+      "yearExt": "",
+      "dataYearExt": "",
+      "selectListExt": "",
+      "conditionClauseExt": ""
+    }
+  },
+  "table": {
+    "caption": "Number of full-time, first-time students receiving financial aid",
+    "columns": [
+      "Year",
+      "Number of full-time, first-time students receiving financial aid"
+    ],
+    "rows": [
+      [
+        "2023-24",
+        "2213974"
+      ],
+      [
+        "2022-23",
+        "2151237"
+      ],
+      [
+        "2021-22",
+        "2144383"
+      ],
+      [
+        "2020-21",
+        "2077473"
+      ],
+      [
+        "2019-20",
+        "2252559"
+      ],
+      [
+        "2018-19",
+        "2234055"
+      ],
+      [
+        "2017-18",
+        "2227576"
+      ],
+      [
+        "2016-17",
+        "2245092"
+      ],
+      [
+        "2015-16",
+        "2221978"
+      ],
+      [
+        "2014-15",
+        "2278686"
+      ],
+      [
+        "2013-14",
+        "2322078"
+      ],
+      [
+        "2012-13",
+        "2341720"
+      ],
+      [
+        "2011-12",
+        "2445878"
+      ],
+      [
+        "2010-11",
+        "2536189"
+      ],
+      [
+        "2009-10",
+        "2713619"
+      ],
+      [
+        "2008-09",
+        "2317678"
+      ],
+      [
+        "2007-08",
+        "2222747"
+      ],
+      [
+        "2006-07",
+        "2033662"
+      ],
+      [
+        "2005-06",
+        "2025042"
+      ],
+      [
+        "2004-05",
+        "1975237"
+      ],
+      [
+        "2003-04",
+        "1901393"
+      ],
+      [
+        "2002-03",
+        "1838722"
+      ],
+      [
+        "2001-02",
+        "1737303"
+      ]
+    ]
+  },
+  "footnotes": [
+    "This table presents data collected from Title IV institutions in the United States. Prior to 2009-10, the data include only Title IV primarily postsecondary institutions.",
+    "SOURCE: U.S. Department of Education, National Center for Education Statistics, Integrated Postsecondary Education Data System (IPEDS), Student Financial Aid component final data (2001-02 - 2022-23) and provisional data (2023-24).",
+    "Prior to academic year 2010-11, the data represents students receiving aid rather than students awarded aid. Students awarded loan aid are included if they accepted that aid. Students awarded grant/scholarship aid are included even if that aid was not accepted. Students receiving aid were included if the awarded aid was disbursed."
+  ]
+}

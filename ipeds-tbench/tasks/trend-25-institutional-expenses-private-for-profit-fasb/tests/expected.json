@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "source": {
+    "publisher": "U.S. Department of Education, NCES",
+    "product": "IPEDS Trend Generator",
+    "landing_url": "https://nces.ed.gov/ipeds/TrendGenerator/",
+    "answer_url": "https://nces.ed.gov/ipeds/TrendGenerator/app/answer/9/41",
+    "answer_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/answer?subjectId=9&questionId=41",
+    "trend_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/trend",
+    "trend_request": {
+      "subjectId": 9,
+      "questionId": 41,
+      "filters": []
+    },
+    "retrieved_at": "2026-08-15T11:54:24Z",
+    "answer_response_sha256": "d0c47737ab53414fb3dc435e04f6308e4614ce9e2bdf2a1ada381b3c4801c74e",
+    "trend_response_sha256": "2dbb071ff1270dae355441cf82bd8fd2ceb696eb837a5bc5e789b13511b63ad0"
+  },
+  "subject": {
+    "id": 9,
+    "name": "Institutional Expenses"
+  },
+  "question": {
+    "id": 41,
+    "text": "What are the expenses (in thousands) of private for-profit postsecondary institutions using FASB standards?",
+    "description": "Select this question to see the expenses of private for-profit postsecondary institutions that report to IPEDS according to FASB accounting standards. Data include all expenses for a given fiscal year.",
+    "short_label": "Expenses (in thousands)",
+    "data_year_label": "Fiscal year",
+    "requires_rounding": true,
+    "composite_answer": false,
+    "composite_answer_labels": "",
+    "has_constant_dollars": true,
+    "current_question_year": {
+      "questionId": 41,
+      "tableName": "F2324_F3 INNER JOIN HD2024 ON F2324_F3.UNITID = HD2024.UNITID",
+      "year": "2024",
+      "dataYear": "2024",
+      "selectList": "ROUND(SUM(F3E071)/1000,0)",
+      "conditionClause": "(OBEREG <> 9) AND (PSET4FLG IN (1,3)) AND (ACT IN ('A', 'N', 'R', 'M')) AND (CONTROL = 3)",
+      "tableNameExt": "",
+      "yearExt": "",
+      "dataYearExt": "",
+      "selectListExt": "",
+      "conditionClauseExt": ""
+    }
+  },
+  "table": {
+    "caption": "Expenses (in thousands) of private for-profit  postsecondary institutions using FASB standards",
+    "columns": [
+      "Year",
+      "Expenses (in thousands) of private for-profit  postsecondary institutions using FASB standards"
+    ],
+    "rows": [
+      [
+        "2024",
+        "17441807"
+      ],
+      [
+        "2023",
+        "16385288"
+      ],
+      [
+        "2022",
+        "15801944"
+      ],
+      [
+        "2021",
+        "15504077"
+      ],
+      [
+        "2020",
+        "15561324"
+      ],
+      [
+        "2019",
+        "15429645"
+      ],
+      [
+        "2018",
+        "15350024"
+      ],
+      [
+        "2017",
+        "17981171"
+      ],
+      [
+        "2016",
+        "19427483"
+      ],
+      [
+        "2015",
+        "22202088"
+      ],
+      [
+        "2014",
+        "24856527"
+      ],
+      [
+        "2013",
+        "26264237"
+      ],
+      [
+        "2012",
+        "27301344"
+      ],
+      [
+        "2011",
+        "27271612"
+      ],
+      [
+        "2010",
+        "23978260"
+      ],
+      [
+        "2009",
+        "19847651"
+      ],
+      [
+        "2008",
+        "17535599"
+      ],
+      [
+        "2007",
+        "15547961"
+      ],
+      [
+        "2006",
+        "13297969"
+      ],
+      [
+        "2005",
+        "11659124"
+      ],
+      [
+        "2004",
+        "9801369"
+      ],
+      [
+        "2003",
+        "8248774"
+      ],
+      [
+        "2002",
+        "7194747"
+      ]
+    ]
+  },
+  "footnotes": [
+    "The combined expense functional categories of (1) research and public service, and (2) academic and institutional support and student services are reported by detailed categories and are not displayed beginning with fiscal year 2014",
+    "This table presents data collected from Title IV institutions in the United States. Prior to Fiscal year 2010, the data include only Title IV primarily postsecondary institutions.",
+    "noadjust|Amounts displayed are in current dollars.",
+    "SOURCE: U.S. Department of Education, National Center for Education Statistics, Integrated Postsecondary Education Data System (IPEDS), Finance component  final data (fiscal years 2002 - 2023) and provisional data (fiscal year 2024).",
+    "calendar|All amounts prior to fiscal year  2024 were converted to 2023 dollars using the average Consumer Price Index values for the 12-month periods ending in December.",
+    "academic|All amounts prior to fiscal year 2024 were converted to 2023-24 dollars using the average Consumer Price Index values for the 12-month periods beginning in July and ending in June."
+  ]
+}

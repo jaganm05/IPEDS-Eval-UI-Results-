@@ -1,0 +1,55 @@
+{
+    "schema_version": 1,
+    "id": "42515a86-8f26-44d8-9a1d-4e999736eae9",
+    "started_at": "2026-12-17T21:32:48.551739",
+    "updated_at": "2026-12-17T22:09:04.915169",
+    "finished_at": "2026-12-17T22:09:04.915169",
+    "n_total_trials": 9,
+    "stats": {
+        "n_completed_trials": 9,
+        "n_errored_trials": 1,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "claude-code__claude-sonnet-5-5__tasks": {
+                "n_trials": 8,
+                "n_errors": 1,
+                "metrics": [
+                    {
+                        "mean": 0.5568125
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "1.0": [
+                            "trend-01-admissions-admitted-stu__hjeGXUA",
+                            "trend-01-admissions-admitted-stu__SDHPMYu",
+                            "trend-02-admissions-applicant-ad__ZuMpih8",
+                            "trend-01-admissions-admitted-stu__hGo7qCR"
+                        ],
+                        "0.0": [
+                            "trend-03-admissions-applications__XdWPFfM",
+                            "trend-03-admissions-applications__4tyEF8F",
+                            "trend-03-admissions-applications__vsCN2ab"
+                        ],
+                        "0.4545": [
+                            "trend-02-admissions-applicant-ad__5cWUoU6"
+                        ]
+                    }
+                },
+                "exception_stats": {
+                    "NetworkConnectionError": [
+                        "trend-02-admissions-applicant-ad__by3ZUQn"
+                    ]
+                }
+            }
+        },
+        "n_input_tokens": 3937846,
+        "n_cache_tokens": 3650312,
+        "n_output_tokens": 42903,
+        "cost_usd": 3.463356599999999
+    }
+}

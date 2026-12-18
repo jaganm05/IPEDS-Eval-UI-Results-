@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "source": {
+    "publisher": "U.S. Department of Education, NCES",
+    "product": "IPEDS Trend Generator",
+    "landing_url": "https://nces.ed.gov/ipeds/TrendGenerator/",
+    "answer_url": "https://nces.ed.gov/ipeds/TrendGenerator/app/answer/8/221",
+    "answer_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/answer?subjectId=8&questionId=221",
+    "trend_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/trend",
+    "trend_request": {
+      "subjectId": 8,
+      "questionId": 221,
+      "filters": []
+    },
+    "retrieved_at": "2026-08-15T11:54:24Z",
+    "answer_response_sha256": "1034d89eba1010428edc6f928c1f526ef0ad8e561adc49d341eba481d88e1ca2",
+    "trend_response_sha256": "70082d5f5962fe610c3f0f3b49f396595e9a70fc2a34d82e60142798cf43770a"
+  },
+  "subject": {
+    "id": 8,
+    "name": "Financial Aid"
+  },
+  "question": {
+    "id": 221,
+    "text": "What is the average amount of student loans awarded to full-time, first-time undergraduate students?",
+    "description": "Select this question to see the the average amount of student loans  awarded to full-time, first-time undergraduate students.",
+    "short_label": "Average amount",
+    "data_year_label": "Year",
+    "requires_rounding": false,
+    "composite_answer": false,
+    "composite_answer_labels": "",
+    "has_constant_dollars": true,
+    "current_question_year": {
+      "questionId": 221,
+      "tableName": "SFA2324 INNER JOIN HD2024 ON HD2024.UNITID = SFA2324.UNITID",
+      "year": "2024",
+      "dataYear": "2023-24",
+      "selectList": " cast(round(sum(cast(LOAN_T as decimal(12,2)))/nullif(sum(LOAN_N),0),0)  as int)",
+      "conditionClause": "PSET4FLG IN (1,3) AND ACT IN ('A', 'R', 'N', 'M') AND SECTOR <>0 AND OBEREG <> 9",
+      "tableNameExt": "",
+      "yearExt": "",
+      "dataYearExt": "",
+      "selectListExt": "",
+      "conditionClauseExt": ""
+    }
+  },
+  "table": {
+    "caption": "Average amount of student loans  awarded to full-time, first-time undergraduate students",
+    "columns": [
+      "Year",
+      "Average amount of student loans  awarded to full-time, first-time undergraduate students"
+    ],
+    "rows": [
+      [
+        "2023-24",
+        "7812"
+      ],
+      [
+        "2022-23",
+        "7709"
+      ],
+      [
+        "2021-22",
+        "7470"
+      ],
+      [
+        "2020-21",
+        "7198"
+      ],
+      [
+        "2019-20",
+        "7360"
+      ],
+      [
+        "2018-19",
+        "7196"
+      ],
+      [
+        "2017-18",
+        "7087"
+      ],
+      [
+        "2016-17",
+        "7092"
+      ],
+      [
+        "2015-16",
+        "7000"
+      ],
+      [
+        "2014-15",
+        "6974"
+      ],
+      [
+        "2013-14",
+        "7103"
+      ],
+      [
+        "2012-13",
+        "6977"
+      ],
+      [
+        "2011-12",
+        "6748"
+      ],
+      [
+        "2010-11",
+        "6754"
+      ],
+      [
+        "2009-10",
+        "7068"
+      ],
+      [
+        "2008-09",
+        "6768"
+      ]
+    ]
+  },
+  "footnotes": [
+    "This table presents data collected from Title IV institutions in the United States. Prior to 2009-10, the data include only Title IV primarily postsecondary institutions.",
+    "noadjust|Amounts displayed are in current dollars.",
+    "calendar|All amounts prior to 2023-24 were converted to 2023 dollars using the average Consumer Price Index values for the 12-month periods ending in December.",
+    "academic|All amounts prior to 2023-24 were converted to 2023-24 dollars using the average Consumer Price Index values for the 12-month periods beginning in July and ending in June.",
+    "Loans to students include only loans made directly to students. Federal loans to parents (Parent Loan for Undergraduate Students [PLUS]) and other loans made directly to parents are not included.",
+    "Prior to academic year 2010-11, the data represents students receiving aid rather than students awarded aid. Students awarded loan aid are included if they accepted that aid. Students receiving aid were included if the awarded aid was disbursed.",
+    "SOURCE: U.S. Department of Education, National Center for Education Statistics, Integrated Postsecondary Education Data System (IPEDS), Student Financial Aid component final data (2008-09 - 2022-23) and provisional data (2023-24).\t\t\t\t\t\t"
+  ]
+}

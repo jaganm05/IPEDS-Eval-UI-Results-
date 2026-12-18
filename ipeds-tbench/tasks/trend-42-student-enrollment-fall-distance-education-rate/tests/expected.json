@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "source": {
+    "publisher": "U.S. Department of Education, NCES",
+    "product": "IPEDS Trend Generator",
+    "landing_url": "https://nces.ed.gov/ipeds/TrendGenerator/",
+    "answer_url": "https://nces.ed.gov/ipeds/TrendGenerator/app/answer/2/42",
+    "answer_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/answer?subjectId=2&questionId=42",
+    "trend_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/trend",
+    "trend_request": {
+      "subjectId": 2,
+      "questionId": 42,
+      "filters": []
+    },
+    "retrieved_at": "2026-08-15T11:54:24Z",
+    "answer_response_sha256": "61702e92a2283c6f624ccd2d0b843a40ec5b829450bdef358437f47267f58f79",
+    "trend_response_sha256": "fd0f90c9e901926648979bf1798a7cf4070553e35e061d7edb6b76086bfaa32e"
+  },
+  "subject": {
+    "id": 2,
+    "name": "Student Enrollment"
+  },
+  "question": {
+    "id": 42,
+    "text": "What is the percent of students enrolled in distance education courses in postsecondary institutions in the fall?",
+    "description": "Select this question to see the percent of students enrolled in distance education courses in postsecondary institutions in the United States in the fall of a given year. Data include students who have enrolled for credit in the fall of an academic year.",
+    "short_label": "Percent of students",
+    "data_year_label": "Year",
+    "requires_rounding": false,
+    "composite_answer": false,
+    "composite_answer_labels": "",
+    "has_constant_dollars": false,
+    "current_question_year": {
+      "questionId": 42,
+      "tableName": "HD2024 inner join TG_VIEW_EFA_2024 on HD2024.unitid=TG_VIEW_EFA_2024.unitid",
+      "year": "2024",
+      "dataYear": "2024",
+      "selectList": "Round(Cast(Sum(EFDEEXC)  as decimal)*100 / sum(EFDETOT) + Cast(sum(EFDESOM) as decimal)*100 / sum(EFDETOT),1)",
+      "conditionClause": "EFDELEV in (2,12) and (SECTOR <> 0) AND (PSET4FLG IN ('1','3'))  AND (ACT IN ('A', 'N', 'R', 'M'))  AND (OBEREG <> 9)",
+      "tableNameExt": "",
+      "yearExt": "",
+      "dataYearExt": "",
+      "selectListExt": "",
+      "conditionClauseExt": ""
+    }
+  },
+  "table": {
+    "caption": "Percent of students enrolled in distance education courses",
+    "columns": [
+      "Year",
+      "Percent of students enrolled in distance education courses"
+    ],
+    "rows": [
+      [
+        "2024",
+        "53.8"
+      ],
+      [
+        "2023",
+        "53.2"
+      ],
+      [
+        "2022",
+        "53.3"
+      ],
+      [
+        "2021",
+        "58.9"
+      ],
+      [
+        "2020",
+        "73.4"
+      ],
+      [
+        "2019",
+        "36.3"
+      ],
+      [
+        "2018",
+        "34.7"
+      ],
+      [
+        "2017",
+        "32.9"
+      ],
+      [
+        "2016",
+        "31.2"
+      ],
+      [
+        "2015",
+        "29.3"
+      ],
+      [
+        "2014",
+        "27.7"
+      ],
+      [
+        "2013",
+        "26.4"
+      ],
+      [
+        "2012",
+        "25.5"
+      ]
+    ]
+  },
+  "footnotes": [
+    "This table presents data collected from Title IV institutions in the United States.",
+    "SOURCE: U.S. Department of Education, National Center for Education Statistics, Integrated Postsecondary Education Data System (IPEDS), Fall Enrollment component final data (2012 - 2023) and provisional data (2024)."
+  ]
+}

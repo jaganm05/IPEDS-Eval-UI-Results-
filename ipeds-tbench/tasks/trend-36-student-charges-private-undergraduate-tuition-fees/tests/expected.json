@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "source": {
+    "publisher": "U.S. Department of Education, NCES",
+    "product": "IPEDS Trend Generator",
+    "landing_url": "https://nces.ed.gov/ipeds/TrendGenerator/",
+    "answer_url": "https://nces.ed.gov/ipeds/TrendGenerator/app/answer/13/206",
+    "answer_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/answer?subjectId=13&questionId=206",
+    "trend_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/trend",
+    "trend_request": {
+      "subjectId": 13,
+      "questionId": 206,
+      "filters": []
+    },
+    "retrieved_at": "2026-08-15T11:54:24Z",
+    "answer_response_sha256": "aeec016488ba97155ed37b0e82000747a62e3285ac83d4182c6e4a26e14b7c48",
+    "trend_response_sha256": "7fc0f3ff3ce83bbfc4d61ea90e26d3e7d88eee10c90e9d170fcfee0d2e74f7c6"
+  },
+  "subject": {
+    "id": 13,
+    "name": "Student Charges"
+  },
+  "question": {
+    "id": 206,
+    "text": "What is the average amount of tuition and required fees for full-time undergraduate students at private postsecondary institutions operating on an academic year calendar system?",
+    "description": "Select this question to see the average amount of tuition and required fees for full-time undergraduate students at private postsecondary institutions operating on an academic year calendar system.",
+    "short_label": "Average amount (in USD)",
+    "data_year_label": "Academic Year",
+    "requires_rounding": false,
+    "composite_answer": false,
+    "composite_answer_labels": "",
+    "has_constant_dollars": true,
+    "current_question_year": {
+      "questionId": 206,
+      "tableName": "HD2024 INNER JOIN COST1_2024 ON COST1_2024.UNITID = HD2024.UNITID",
+      "year": "2024",
+      "dataYear": "2024-25",
+      "selectList": "Round(cast(sum(isnull(tuition3,0) + isnull( fee3,0)) as float)/nullif(count( case when isnull(tuition3,0) + isnull( fee3,0) >0 then HD2024.unitid else null end ),0),0)",
+      "conditionClause": "PSET4FLG IN (1,3) AND  SECTOR <>0 AND FIPS<=56 and Control in (2,3)\r\n",
+      "tableNameExt": "",
+      "yearExt": "",
+      "dataYearExt": "",
+      "selectListExt": "",
+      "conditionClauseExt": ""
+    }
+  },
+  "table": {
+    "caption": "Average amount of tuition and required fees for full-time undergraduate students at private postsecondary institutions operating on an academic year calendar system",
+    "columns": [
+      "Year",
+      "Average amount of tuition and required fees for full-time undergraduate students at private postsecondary institutions operating on an academic year calendar system"
+    ],
+    "rows": [
+      [
+        "2024-25",
+        "28951"
+      ],
+      [
+        "2023-24",
+        "27978"
+      ],
+      [
+        "2022-23",
+        "26998"
+      ],
+      [
+        "2021-22",
+        "26077"
+      ],
+      [
+        "2020-21",
+        "25595"
+      ],
+      [
+        "2019-20",
+        "24990"
+      ],
+      [
+        "2018-19",
+        "24315"
+      ],
+      [
+        "2017-18",
+        "22854"
+      ],
+      [
+        "2016-17",
+        "22050"
+      ],
+      [
+        "2015-16",
+        "21004"
+      ],
+      [
+        "2014-15",
+        "20368"
+      ],
+      [
+        "2013-14",
+        "19648"
+      ],
+      [
+        "2012-13",
+        "19191"
+      ],
+      [
+        "2011-12",
+        "18655"
+      ],
+      [
+        "2010-11",
+        "18185"
+      ],
+      [
+        "2009-10",
+        "17830"
+      ],
+      [
+        "2008-09",
+        "17132"
+      ],
+      [
+        "2007-08",
+        "16280"
+      ],
+      [
+        "2006-07",
+        "15366"
+      ],
+      [
+        "2005-06",
+        "14608"
+      ],
+      [
+        "2004-05",
+        "13719"
+      ],
+      [
+        "2003-04",
+        "13000"
+      ],
+      [
+        "2002-03",
+        "12321"
+      ]
+    ]
+  },
+  "footnotes": [
+    "This table presents data collected from Title IV institutions in the United States. Prior to 2009-10, the data include only Title IV primarily postsecondary institutions. Amounts are institutional averages as reported by the institution, not average amounts paid by students (i.e., charges are not weighted by enrollment). ",
+    "Out-of-state average tuition and required fees were used for private institutions that reported varying tuitions by residency. ",
+    "SOURCE: U.S. Department of Education, National Center for Education Statistics, Integrated Postsecondary Education Data System (IPEDS), Institutional Characteristics component final data (2002-03 - 2023-24), Cost component 2024-25 final data.",
+    "noadjust|Amounts displayed are in current dollars.",
+    "calendar|All amounts prior to 2024-25 were converted to 2024 dollars using the average Consumer Price Index values for the 12-month periods ending in December.",
+    "academic|All amounts prior to 2024-25 were converted to 2024-25 dollars using the average Consumer Price Index values for the 12-month periods beginning in July and ending in June."
+  ]
+}

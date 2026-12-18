@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "source": {
+    "publisher": "U.S. Department of Education, NCES",
+    "product": "IPEDS Trend Generator",
+    "landing_url": "https://nces.ed.gov/ipeds/TrendGenerator/",
+    "answer_url": "https://nces.ed.gov/ipeds/TrendGenerator/app/answer/11/150",
+    "answer_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/answer?subjectId=11&questionId=150",
+    "trend_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/trend",
+    "trend_request": {
+      "subjectId": 11,
+      "questionId": 150,
+      "filters": []
+    },
+    "retrieved_at": "2026-08-15T11:54:24Z",
+    "answer_response_sha256": "70c7d834f53467e355fd267ecf851e1fd666f9882ccedd3f91abe58eb8e6b67c",
+    "trend_response_sha256": "3e2dc1df8b5f0436f8fe1308722ed8028dea31ee80f9780ad9afafa09182abd6"
+  },
+  "subject": {
+    "id": 11,
+    "name": "Residence and Migration"
+  },
+  "question": {
+    "id": 150,
+    "text": "How many degree-seeking undergraduate students are enrolled in postsecondary institutions for the first time in the fall?",
+    "description": "Select this question to see the number of degree/certificate-seeking undergraduate students that have enrolled in postsecondary institutions in the United States for the first time in the fall of a given year. The main purpose of this question is to examine trends in enrollment migration patterns based on state of residence of students when they first enrolled in a postsecondary institution. See how many students attend institutions located in the same state or a different state as their state of residency.   These are students who have  had no previous postsecondary experience. Data include students who have enrolled for credit in the fall of an academic year.",
+    "short_label": "Number of students",
+    "data_year_label": "Fall",
+    "requires_rounding": false,
+    "composite_answer": false,
+    "composite_answer_labels": "",
+    "has_constant_dollars": false,
+    "current_question_year": {
+      "questionId": 150,
+      "tableName": "TG_VIEW_ResMig_2024 INNER JOIN HD2024 on TG_VIEW_ResMig_2024.unitid=HD2024.unitid",
+      "year": "2024",
+      "dataYear": "2024",
+      "selectList": "sum (isnull(in_state,0) + isnull(out_of_state,0) + isnull(residence_unknown,0) + isnull(foreign_Countries,0) ) ",
+      "conditionClause": "PSET4FLG IN (1,3) AND obereg<>9",
+      "tableNameExt": "",
+      "yearExt": "",
+      "dataYearExt": "",
+      "selectListExt": "",
+      "conditionClauseExt": ""
+    }
+  },
+  "table": {
+    "caption": "Number of degree-seeking undergraduate students enrolled in postsecondary institutions for the first time in the fall",
+    "columns": [
+      "Year",
+      "Number of degree-seeking undergraduate students enrolled in postsecondary institutions for the first time in the fall"
+    ],
+    "rows": [
+      [
+        "2024",
+        "3066637"
+      ],
+      [
+        "2022",
+        "2864567"
+      ],
+      [
+        "2020",
+        "2713343"
+      ],
+      [
+        "2018",
+        "3002330"
+      ],
+      [
+        "2016",
+        "3014737"
+      ],
+      [
+        "2014",
+        "3082927"
+      ],
+      [
+        "2012",
+        "3176802"
+      ],
+      [
+        "2010",
+        "3371169"
+      ],
+      [
+        "2008",
+        "3217597"
+      ],
+      [
+        "2006",
+        "2921549"
+      ],
+      [
+        "2004",
+        "2907277"
+      ]
+    ]
+  },
+  "footnotes": [
+    "This table presents data collected from Title IV institutions in the United States. Prior to Fall 2010, the data include only Title IV primarily postsecondary institutions. Fall enrollment by state residence of first-time undergraduate students is collected annually, but institutions are required to respond only in even-numbered years.",
+    "SOURCE: U.S. Department of Education, National Center for Education Statistics, Integrated Postsecondary Education Data System (IPEDS), Fall Enrollment component final data (2004 - 2022) and provisional data (2024)."
+  ]
+}

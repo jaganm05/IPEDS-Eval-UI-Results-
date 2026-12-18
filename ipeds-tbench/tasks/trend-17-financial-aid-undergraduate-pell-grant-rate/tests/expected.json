@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "source": {
+    "publisher": "U.S. Department of Education, NCES",
+    "product": "IPEDS Trend Generator",
+    "landing_url": "https://nces.ed.gov/ipeds/TrendGenerator/",
+    "answer_url": "https://nces.ed.gov/ipeds/TrendGenerator/app/answer/8/35",
+    "answer_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/answer?subjectId=8&questionId=35",
+    "trend_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/trend",
+    "trend_request": {
+      "subjectId": 8,
+      "questionId": 35,
+      "filters": []
+    },
+    "retrieved_at": "2026-08-15T11:54:24Z",
+    "answer_response_sha256": "d669990c0c5ab41d538f1961145d3b94711d801889a5f46b2038f8ecc038d54c",
+    "trend_response_sha256": "36a296feb4c0ccbacb9570dbee2406a3832a35d9a94f6008c2495107b6655b42"
+  },
+  "subject": {
+    "id": 8,
+    "name": "Financial Aid"
+  },
+  "question": {
+    "id": 35,
+    "text": "What is the percent of undergraduate students awarded Pell grants?",
+    "description": "Select this question to see the percent of undergraduate students receiving Pell grants",
+    "short_label": "Percent of students",
+    "data_year_label": "Year",
+    "requires_rounding": false,
+    "composite_answer": false,
+    "composite_answer_labels": "",
+    "has_constant_dollars": false,
+    "current_question_year": {
+      "questionId": 35,
+      "tableName": "SFA2324 INNER JOIN HD2024 ON HD2024.UNITID = SFA2324.UNITID",
+      "year": "2024",
+      "dataYear": "2023-24",
+      "selectList": "ROUND(SUM(UPGRNTN)*100.0/NULLIF(SUM(SCUGRAD), 0),1)",
+      "conditionClause": "PSET4FLG IN (1,3) AND ACT IN ('A', 'R', 'N', 'M') AND SECTOR <>0 AND OBEREG <> 9",
+      "tableNameExt": "",
+      "yearExt": "",
+      "dataYearExt": "",
+      "selectListExt": "",
+      "conditionClauseExt": ""
+    }
+  },
+  "table": {
+    "caption": "Percent of undergraduate students receiving Pell grants",
+    "columns": [
+      "Year",
+      "Percent of undergraduate students receiving Pell grants"
+    ],
+    "rows": [
+      [
+        "2023-24",
+        "32.4"
+      ],
+      [
+        "2022-23",
+        "31.6"
+      ],
+      [
+        "2021-22",
+        "32"
+      ],
+      [
+        "2020-21",
+        "32.2"
+      ],
+      [
+        "2019-20",
+        "33.6"
+      ],
+      [
+        "2018-19",
+        "34"
+      ],
+      [
+        "2017-18",
+        "34.8"
+      ],
+      [
+        "2016-17",
+        "34.9"
+      ],
+      [
+        "2015-16",
+        "36.2"
+      ],
+      [
+        "2014-15",
+        "38.5"
+      ],
+      [
+        "2013-14",
+        "39.3"
+      ],
+      [
+        "2012-13",
+        "39.8"
+      ],
+      [
+        "2011-12",
+        "40.6"
+      ],
+      [
+        "2010-11",
+        "39.4"
+      ],
+      [
+        "2009-10",
+        "34.9"
+      ],
+      [
+        "2008-09",
+        "28.4"
+      ]
+    ]
+  },
+  "footnotes": [
+    "This table presents data collected from Title IV institutions in the United States. Prior to 2009-10, the data include only Title IV primarily postsecondary institutions.",
+    "SOURCE: U.S. Department of Education, National Center for Education Statistics, Integrated Postsecondary Education Data System (IPEDS), Student Financial Aid component final data (2001-02 - 2022-23) and provisional data (2023-24).",
+    "SOURCE: U.S. Department of Education, National Center for Education Statistics, Integrated Postsecondary Education Data System (IPEDS), Student Financial Aid component final data (2008-09 - 2022-23) and provisional data (2023-24).",
+    "Prior to academic year 2010-11, the data represents students receiving aid rather than students awarded aid. Students awarded grant/scholarship aid are included even if that aid was not accepted. Students receiving aid were included if the awarded aid was disbursed."
+  ]
+}

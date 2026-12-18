@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "source": {
+    "publisher": "U.S. Department of Education, NCES",
+    "product": "IPEDS Trend Generator",
+    "landing_url": "https://nces.ed.gov/ipeds/TrendGenerator/",
+    "answer_url": "https://nces.ed.gov/ipeds/TrendGenerator/app/answer/5/12",
+    "answer_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/answer?subjectId=5&questionId=12",
+    "trend_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/trend",
+    "trend_request": {
+      "subjectId": 5,
+      "questionId": 12,
+      "filters": []
+    },
+    "retrieved_at": "2026-08-15T11:54:24Z",
+    "answer_response_sha256": "8422e72066d23d72285af805546e53dd124871fc593cb649b62176ec55a4ffbf",
+    "trend_response_sha256": "371e1f3586b0ccc8698fc2d51a6c51f92b890c17500495bf368327b7fe0e2754"
+  },
+  "subject": {
+    "id": 5,
+    "name": "Employees and Instructional Staff"
+  },
+  "question": {
+    "id": 12,
+    "text": "How many full-time instructional staff not in medical schools, are employed by degree-granting postsecondary institutions?",
+    "description": "Select this question to see the number of instructional staff employed by degree-granting postsecondary institutions. The data include only full-time non-medical school instructional staff in the fall of a given year. ",
+    "short_label": "Number of full-time instructional staff ",
+    "data_year_label": "Fall",
+    "requires_rounding": false,
+    "composite_answer": false,
+    "composite_answer_labels": "",
+    "has_constant_dollars": false,
+    "current_question_year": {
+      "questionId": 12,
+      "tableName": "SAL2024_IS INNER JOIN HD2024 ON SAL2024_IS.UNITID = HD2024.UNITID",
+      "year": "2024",
+      "dataYear": "2024",
+      "selectList": "SUM(SATOTLT)",
+      "conditionClause": "ARANK in (1,2,3,4,5,6) AND SECTOR <> 0 AND PSET4FLG IN ('1', '3') AND ACT IN ('A', 'N', 'R', 'M') AND OBEREG <> 9",
+      "tableNameExt": "",
+      "yearExt": "",
+      "dataYearExt": "",
+      "selectListExt": "",
+      "conditionClauseExt": ""
+    }
+  },
+  "table": {
+    "caption": "Number of full-time instructional staff are employed by degree-granting postsecondary institutions",
+    "columns": [
+      "Year",
+      "Number of full-time instructional staff are employed by degree-granting postsecondary institutions"
+    ],
+    "rows": [
+      [
+        "2024",
+        "624689"
+      ],
+      [
+        "2023",
+        "619601"
+      ],
+      [
+        "2022",
+        "617392"
+      ],
+      [
+        "2021",
+        "616306"
+      ],
+      [
+        "2020",
+        "621550"
+      ],
+      [
+        "2019",
+        "633404"
+      ],
+      [
+        "2018",
+        "629994"
+      ],
+      [
+        "2017",
+        "625869"
+      ],
+      [
+        "2016",
+        "623141"
+      ],
+      [
+        "2015",
+        "620394"
+      ],
+      [
+        "2014",
+        "618677"
+      ],
+      [
+        "2013",
+        "612852"
+      ],
+      [
+        "2012",
+        "603805"
+      ],
+      [
+        "2011",
+        "599454"
+      ],
+      [
+        "2010",
+        "593929"
+      ],
+      [
+        "2009",
+        "584061"
+      ],
+      [
+        "2008",
+        "578119"
+      ],
+      [
+        "2007",
+        "564633"
+      ],
+      [
+        "2006",
+        "552554"
+      ],
+      [
+        "2005",
+        "539960"
+      ],
+      [
+        "2004",
+        "530030"
+      ],
+      [
+        "2003",
+        "521039"
+      ],
+      [
+        "2002",
+        "514943"
+      ]
+    ]
+  },
+  "footnotes": [
+    "This table presents data collected from Title IV degree-granting institutions in the United States. Prior to Fall 2010, the data include only Title IV degree-granting primarily postsecondary institutions.",
+    "The data do not include medical school staff, instructional staff on less-than-9-month employment agreements/contract length.\r\nInstructional staff from administrative offices are not included.\r\n",
+    "SOURCE: U.S. Department of Education, National Center for Education Statistics, Integrated Postsecondary Education Data System (IPEDS), Human Resources component final data (fall 2002 - 2023) and provisional data (fall 2024)."
+  ]
+}

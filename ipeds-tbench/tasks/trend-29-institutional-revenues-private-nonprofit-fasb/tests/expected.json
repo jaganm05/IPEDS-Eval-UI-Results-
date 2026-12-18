@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "source": {
+    "publisher": "U.S. Department of Education, NCES",
+    "product": "IPEDS Trend Generator",
+    "landing_url": "https://nces.ed.gov/ipeds/TrendGenerator/",
+    "answer_url": "https://nces.ed.gov/ipeds/TrendGenerator/app/answer/6/15",
+    "answer_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/answer?subjectId=6&questionId=15",
+    "trend_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/trend",
+    "trend_request": {
+      "subjectId": 6,
+      "questionId": 15,
+      "filters": []
+    },
+    "retrieved_at": "2026-08-15T11:54:24Z",
+    "answer_response_sha256": "0148ed323138869e3df7543cb41baa0c81cf243b5db44edcec248386aa176ed6",
+    "trend_response_sha256": "3fb87e9f7431054f1b1b01da4dcd4c3a8b52a9968f91f938546b8f9a63958b1f"
+  },
+  "subject": {
+    "id": 6,
+    "name": "Institutional Revenues"
+  },
+  "question": {
+    "id": 15,
+    "text": "What are the revenues (in thousands) of private not-for-profit postsecondary institutions using FASB standards?",
+    "description": "Select this question to see the revenues of private not-for-profit postsecondary institutions that report to IPEDS according to FASB accounting standards. Data include all revenue for a given fiscal year. ",
+    "short_label": "Revenues (in thousands)",
+    "data_year_label": "Fiscal year",
+    "requires_rounding": true,
+    "composite_answer": false,
+    "composite_answer_labels": "",
+    "has_constant_dollars": true,
+    "current_question_year": {
+      "questionId": 15,
+      "tableName": "F2324_F2 INNER JOIN HD2024 ON F2324_F2.UNITID = HD2024.UNITID",
+      "year": "2024",
+      "dataYear": "2024",
+      "selectList": "ROUND(ISNULL(SUM(F2D16), 0) / 1000, 0)",
+      "conditionClause": "(OBEREG <> 9) AND (PSET4FLG IN(1,3)) AND (ACT IN ('A', 'N', 'R', 'M')) AND (CONTROL = 2)",
+      "tableNameExt": "",
+      "yearExt": "",
+      "dataYearExt": "",
+      "selectListExt": "",
+      "conditionClauseExt": ""
+    }
+  },
+  "table": {
+    "caption": "Revenues (in thousands) of private not-for-profit postsecondary institutions using FASB standards",
+    "columns": [
+      "Year",
+      "Revenues (in thousands) of private not-for-profit postsecondary institutions using FASB standards"
+    ],
+    "rows": [
+      [
+        "2024",
+        "327348748"
+      ],
+      [
+        "2023",
+        "274900961"
+      ],
+      [
+        "2022",
+        "220394546"
+      ],
+      [
+        "2021",
+        "409095682"
+      ],
+      [
+        "2020",
+        "237218947"
+      ],
+      [
+        "2019",
+        "242374880"
+      ],
+      [
+        "2018",
+        "248647523"
+      ],
+      [
+        "2017",
+        "242887679"
+      ],
+      [
+        "2016",
+        "182866465"
+      ],
+      [
+        "2015",
+        "200715978"
+      ],
+      [
+        "2014",
+        "229087451"
+      ],
+      [
+        "2013",
+        "202326911"
+      ],
+      [
+        "2012",
+        "162132845"
+      ],
+      [
+        "2011",
+        "207440802"
+      ],
+      [
+        "2010",
+        "168977368"
+      ],
+      [
+        "2009",
+        "69299684"
+      ],
+      [
+        "2008",
+        "139543329"
+      ],
+      [
+        "2007",
+        "182884794"
+      ],
+      [
+        "2006",
+        "153495686"
+      ],
+      [
+        "2005",
+        "140844754"
+      ],
+      [
+        "2004",
+        "134984584"
+      ],
+      [
+        "2003",
+        "108047067"
+      ],
+      [
+        "2002",
+        "85308122"
+      ]
+    ]
+  },
+  "footnotes": [
+    "This table presents data collected from Title IV institutions in the United States. Prior to Fiscal year 2010, the data include only Title IV primarily postsecondary institutions.",
+    "noadjust|Amounts displayed are in current dollars.",
+    "SOURCE: U.S. Department of Education, National Center for Education Statistics, Integrated Postsecondary Education Data System (IPEDS), Finance component  final data (fiscal years 2002 - 2023) and provisional data (fiscal year 2024).",
+    "calendar|All amounts prior to fiscal year  2024 were converted to 2023 dollars using the average Consumer Price Index values for the 12-month periods ending in December.",
+    "academic|All amounts prior to fiscal year 2024 were converted to 2023-24 dollars using the average Consumer Price Index values for the 12-month periods beginning in July and ending in June."
+  ]
+}

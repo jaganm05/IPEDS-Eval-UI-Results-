@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IPEDS tbench pipeline</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #fff; --ink: #1b1f24; --muted: #5d6673; --line: #dde1e6;
+    --accent: #2f5bd3; --accent-ink: #fff; --good: #1f7a46; --warn: #a35d00; --bad: #b42323;
+    --chip: #eef1f5; --code: #f1f3f6; --sel: #e8eefc;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111418; --panel: #191d23; --ink: #e6e9ee; --muted: #98a2b0; --line: #2c323b;
+      --accent: #6d93ff; --accent-ink: #0b1020; --good: #4cc27f; --warn: #e0a040; --bad: #ff6b6b;
+      --chip: #232932; --code: #14181d; --sel: #1f2a44;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
+  header { display: flex; align-items: center; gap: 16px; padding: 12px 24px; border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 5; flex-wrap: wrap; }
+  header h1 { font-size: 16px; margin: 0; font-weight: 650; }
+  nav { display: flex; gap: 4px; }
+  nav button { background: none; border: 0; padding: 6px 12px; border-radius: 6px; color: var(--muted); font: inherit; cursor: pointer; }
+  nav button.on { background: var(--sel); color: var(--ink); font-weight: 600; }
+  .chips { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { font-size: 12px; padding: 2px 8px; border-radius: 99px; background: var(--chip); color: var(--muted); white-space: nowrap; }
+  .chip.ok::before { content: "● "; color: var(--good); }
+  .chip.no::before { content: "● "; color: var(--bad); }
+  main { max-width: 1280px; margin: 0 auto; padding: 20px 24px 60px; }
+  section.view { display: none; } section.view.on { display: block; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin-bottom: 16px; }
+  .panel h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 12px; font-weight: 600; }
+  .grid { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  .models { display: flex; gap: 10px; flex-wrap: wrap; }
+  .model { border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; cursor: pointer; min-width: 170px; display: flex; gap: 10px; align-items: flex-start; }
+  .model.on { border-color: var(--accent); background: var(--sel); }
+  .model b { display: block; } .model small, .muted { color: var(--muted); }
+  input[type=text], input[type=number], input[type=password], select, textarea {
+    font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+  input[type=number] { width: 90px; }
+  label.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+  .row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+  button.btn { font: inherit; padding: 7px 14px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+  button.btn:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  button.danger { color: var(--bad); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .tasks { max-height: 460px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+  .subject { padding: 6px 10px; background: var(--chip); font-weight: 600; font-size: 12px; display: flex; gap: 8px; align-items: center; position: sticky; top: 0; }
+  .task { display: flex; gap: 8px; padding: 5px 10px; border-top: 1px solid var(--line); cursor: pointer; align-items: flex-start; }
+  .task:hover { background: var(--sel); }
+  .task .num { font-variant-numeric: tabular-nums; color: var(--muted); width: 22px; flex: none; }
+  .task .q { color: var(--muted); font-size: 12px; }
+  pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12px; }
+  pre { background: var(--code); border: 1px solid var(--line); padding: 10px 12px; border-radius: 6px; overflow: auto; white-space: pre-wrap; word-break: break-word; margin: 0; }
+  pre.log { max-height: 420px; white-space: pre; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.click { cursor: pointer; } tr.click:hover { background: var(--sel); }
+  .bar { height: 6px; background: var(--chip); border-radius: 3px; overflow: hidden; min-width: 80px; }
+  .bar > i { display: block; height: 100%; background: var(--accent); }
+  .score { display: inline-block; min-width: 40px; text-align: center; padding: 1px 6px; border-radius: 4px; font-size: 12px; margin: 1px; cursor: pointer; font-variant-numeric: tabular-nums; border: 1px solid transparent; }
+  .s1 { background: color-mix(in srgb, var(--good) 18%, transparent); color: var(--good); }
+  .sp { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
+  .s0 { background: color-mix(in srgb, var(--bad) 18%, transparent); color: var(--bad); }
+  .sn { background: var(--chip); color: var(--muted); border-color: var(--line); }
+  .state { font-size: 12px; font-weight: 600; }
+  .state.running, .state.queued { color: var(--accent); } .state.done { color: var(--good); }
+  .state.failed { color: var(--bad); } .state.cancelled { color: var(--warn); }
+  .stats { display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 8px; }
+  .stat b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 12px; color: var(--muted); }
+  .note { width: 100%; font-size: 12px; font-family: inherit; resize: vertical; min-height: 2.4em; box-sizing: border-box; }
+  details.why { margin-top: 6px; font-size: 12px; }
+  details.why summary { cursor: pointer; color: var(--muted); }
+  details.why .trialwhy { margin: 8px 0 0; padding: 8px 10px; border-left: 3px solid var(--line); white-space: normal; overflow-wrap: anywhere; }
+  details.why table { margin-top: 4px; font-size: 12px; }
+  details.why td, details.why th { padding: 2px 10px 2px 0; }
+  .err { color: var(--bad); white-space: pre-wrap; } .okmsg { color: var(--good); }
+  .warnbox { border-left: 3px solid var(--warn); padding: 6px 10px; background: color-mix(in srgb, var(--warn) 8%, transparent); margin: 8px 0; font-size: 13px; }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: flex-start; justify-content: center; padding: 40px 16px; overflow: auto; z-index: 10; }
+  .modal.on { display: flex; }
+  .modal .panel { width: min(1000px, 100%); }
+  .tl div { padding: 3px 0; border-bottom: 1px dashed var(--line); font-family: ui-monospace, Consolas, monospace; font-size: 12px; word-break: break-word; }
+  .tl .call { color: var(--accent); } .tl .result { color: var(--muted); padding-left: 18px; }
+  .tl .error { color: var(--bad); padding-left: 18px; } .tl .text { font-family: inherit; white-space: pre-wrap; padding: 6px 0; }
+  .tl .end { font-weight: 600; }
+  .spread { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  details summary { cursor: pointer; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>IPEDS tbench pipeline</h1>
+  <nav id="nav">
+    <button data-view="run" class="on">Run</button>
+    <button data-view="live">Live</button>
+    <button data-view="jobs">Jobs</button>
+    <button data-view="results">Results</button>
+    <button data-view="compare">Compare</button>
+    <button data-view="setup">Setup</button>
+  </nav>
+  <div class="chips" id="chips"></div>
+</header>
+
+<main>
+<!-- ============================== RUN ============================== -->
+<section class="view on" id="view-run">
+  <div id="setupWarn"></div>
+  <div class="panel">
+    <h2>Runner</h2>
+    <div class="models" id="runners">
+      <label class="model on"><input type="checkbox" data-runner="tbench" checked>
+        <span><b>tbench</b><small>the repo's harness · output in <code>runs/</code></small></span></label>
+      <label class="model"><input type="checkbox" data-runner="harbor">
+        <span><b>Harbor</b><small>same tasks, network allowlist enforced · output in <code>runs-harbor/</code></small></span></label>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>1 · Models</h2>
+    <div class="models" id="models"></div>
+    <div class="row" style="margin-top:12px">
+      <label class="field">Other model id (optional, no date suffix)
+        <input type="text" id="customModel" placeholder="claude-opus-4-8" style="width:260px"></label>
+      <label class="field">With more than one model or runner
+        <select id="parallel">
+          <option value="0">one after another (shares plan quota)</option>
+          <option value="1">at the same time</option>
+        </select></label>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="spread"><h2 style="margin:0">2 · Tasks <span id="taskCount" class="muted"></span></h2>
+      <div class="row">
+        <label><input type="checkbox" id="allTasks" checked> All tasks</label>
+        <input type="text" id="taskFilter" placeholder="filter by number, slug or words…" style="width:240px">
+        <button class="btn" id="selVisible">Select shown</button>
+        <button class="btn" id="selNone">Clear</button>
+      </div>
+    </div>
+    <div class="tasks" id="tasks" style="margin-top:10px"></div>
+  </div>
+
+  <div class="panel">
+    <h2>3 · Settings</h2>
+    <div class="row">
+      <label class="field">k · trials per task<input type="number" id="k" value="3" min="1" max="20"></label>
+      <label class="field">n · trials at once<input type="number" id="n" value="1" min="1" max="16"></label>
+      <label class="field">timeout (s) per trial<input type="number" id="timeout" value="1800" min="60" max="7200" style="width:110px"></label>
+      <label class="field">skill folder (optional, relative to repo)
+        <input type="text" id="skill" placeholder="skills/ipeds-rules" style="width:260px"></label>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>4 · Launch</h2>
+    <div id="plan"></div>
+    <pre id="cmdPreview" style="margin:10px 0"></pre>
+    <div class="row"><button class="btn primary" id="launch">Start run</button><span id="launchMsg"></span></div>
+  </div>
+</section>
+
+<!-- ============================== LIVE ============================== -->
+<section class="view" id="view-live">
+  <div class="panel">
+    <div class="spread"><h2 style="margin:0">Live activity</h2>
+      <label class="field" style="flex-direction:row;align-items:center;gap:8px">Run
+        <select id="liveRun" style="min-width:380px"></select></label></div>
+    <p class="muted" style="margin:6px 0 0">Read from the trial files on disk every 3 seconds. Watching uses no Claude tokens.</p>
+  </div>
+  <div id="liveBody"></div>
+</section>
+
+<!-- ============================== JOBS ============================== -->
+<section class="view" id="view-jobs">
+  <div class="panel"><h2>Jobs started from this UI</h2><div id="jobList" class="muted">No jobs yet.</div></div>
+  <div class="panel" id="jobPanel" style="display:none">
+    <div class="spread"><h2 id="jobTitle" style="margin:0"></h2>
+      <div class="row"><button class="btn danger" id="cancelJob">Cancel</button></div></div>
+    <div id="jobSteps" style="margin:10px 0"></div>
+    <pre class="log" id="jobLog"></pre>
+  </div>
+</section>
+
+<!-- ============================== RESULTS ============================== -->
+<section class="view" id="view-results">
+  <div class="panel">
+    <div class="spread"><h2 style="margin:0">Runs</h2>
+      <div class="row"><label class="field" style="flex-direction:row;align-items:center;gap:6px">Runner<select class="runnerFilter"><option value="all">All</option><option value="tbench">tbench</option><option value="harbor">Harbor</option></select></label><button class="btn" id="exportBtn" disabled>Export failure notes (.md) for ticked runs</button></div></div>
+    <div id="runList" style="margin-top:10px" class="muted">Loading…</div>
+  </div>
+  <div class="panel" id="runPanel" style="display:none"></div>
+</section>
+
+<!-- ============================== COMPARE ============================== -->
+<section class="view" id="view-compare">
+  <div class="panel">
+    <h2>Paired compare (tbench compare)</h2>
+    <p class="muted" style="margin-top:0">Per-task deltas, treatment minus control, with a bootstrap CI over tasks. Use it for a skill vs no-skill run, or two models on the same tasks.</p>
+    <div class="row">
+      <label class="field" style="flex-direction:row;align-items:center;gap:6px">Runner<select class="runnerFilter"><option value="all">All</option><option value="tbench">tbench</option><option value="harbor">Harbor</option></select></label>
+      <label class="field">Control<select id="cmpA" style="min-width:340px"></select></label>
+      <label class="field">Treatment<select id="cmpB" style="min-width:340px"></select></label>
+      <button class="btn primary" id="cmpGo">Compare</button>
+    </div>
+    <pre id="cmpOut" style="margin-top:12px; display:none"></pre>
+  </div>
+</section>
+
+<!-- ============================== SETUP ============================== -->
+<section class="view" id="view-setup">
+  <div class="panel"><h2>Checks</h2><div id="checks"></div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="recheck">Re-check</button></div></div>
+  <div class="panel">
+    <h2>.env secrets</h2>
+    <p class="muted" style="margin-top:0">Written to <code>.env</code> at the repo root (gitignored). Values are never shown back. Leave a box empty to keep its current value.</p>
+    <div class="row">
+      <label class="field">CLAUDE_CODE_OAUTH_TOKEN (from <code>claude setup-token</code>)
+        <input type="password" id="envToken" style="width:360px" autocomplete="off"></label>
+      <label class="field">US_EDU_MCP_URL (ends in /mcp)
+        <input type="password" id="envUrl" style="width:360px" autocomplete="off"></label>
+      <button class="btn primary" id="saveEnv">Save</button>
+    </div>
+    <div id="envMsg" style="margin-top:8px"></div>
+  </div>
+</section>
+</main>
+
+<div class="modal" id="modal"><div class="panel" id="modalBody"></div></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function api(path, opts = {}) {
+  const r = await fetch(path, opts.body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(opts.body)} : {});
+  const ct = r.headers.get("content-type") || "";
+  const data = ct.includes("json") ? await r.json() : await r.text();
+  if (!r.ok) throw new Error(data.error || data || r.statusText);
+  return data;
+}
+const fmt = (x, d = 3) => x == null ? "–" : Number(x).toFixed(d);
+const scoreCls = r => r == null ? "sn" : r >= 1 ? "s1" : r > 0 ? "sp" : "s0";
+
+const S = { status: null, models: [], tasks: [], selModels: new Set(["claude-haiku-4-5"]), runnerFilter: localStorage.getItem("runnerFilter") || "all", openWhy: new Set(), selTasks: new Set(), runners: new Set(["tbench"]),
+            jobs: [], currentJob: null, logOffset: 0, runs: [], currentRun: null, ticked: new Set() };
+
+/* ---------- navigation ---------- */
+function show(view) {
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.view === view));
+  document.querySelectorAll("section.view").forEach(s => s.classList.toggle("on", s.id === "view-" + view));
+  if (view === "results") loadRuns();
+  if (view === "jobs") loadJobs();
+  if (view === "live") loadLive();
+  if (view === "compare") fillCompare();
+  if (view === "setup") loadStatus(true);
+}
+$("#nav").onclick = e => e.target.dataset.view && show(e.target.dataset.view);
+
+/* ---------- status ---------- */
+async function loadStatus(refresh) {
+  S.status = await api("/api/status" + (refresh ? "?refresh=1" : ""));
+  const s = S.status;
+  const items = [["uv", s.uv], ["Docker", s.docker_running], ["image", s.image],
+                 ["token", s.secrets.CLAUDE_CODE_OAUTH_TOKEN], ["MCP URL", s.secrets.US_EDU_MCP_URL]];
+  const hItems = [["Harbor", s.harbor && s.harbor_network]];
+  $("#chips").innerHTML = [...items, ...hItems].map(([n, ok]) => `<span class="chip ${ok ? "ok" : "no"}">${n}</span>`).join("");
+  const bad = [...items.filter(i => !i[1]).map(i => i[0]),
+               ...(S.runners.has("harbor") && !(s.harbor && s.harbor_network) ? ["Harbor"] : [])];
+  $("#setupWarn").innerHTML = bad.length ? `<div class="warnbox">Not ready: ${bad.join(", ")}. Open <a href="#" onclick="show('setup');return false">Setup</a>.</div>` : "";
+  const line = (ok, title, fix) => `<tr><td>${ok ? "✅" : "❌"}</td><td>${title}</td><td>${ok ? "" : fix}</td></tr>`;
+  $("#checks").innerHTML = `<table>
+    ${line(s.uv, "uv installed", `Install: <pre>${esc(s.install_uv)}</pre>then restart this server from a new terminal.`)}
+    ${line(s.docker, "docker installed", "Install Docker Desktop.")}
+    ${line(s.docker_running, "Docker running", "Start Docker Desktop.")}
+    ${line(s.image, `image ${esc(s.image_name)}`, `<button class="btn" onclick="buildImage()">Build image (~1 min)</button>`)}
+    ${line(s.secrets.CLAUDE_CODE_OAUTH_TOKEN, "CLAUDE_CODE_OAUTH_TOKEN set", "Run <code>claude setup-token</code>, paste below.")}
+    ${line(s.secrets.US_EDU_MCP_URL, "US_EDU_MCP_URL set", "Paste the data server URL below.")}
+    <tr><td colspan="3" class="muted" style="padding-top:14px">Harbor runner (optional)</td></tr>
+    ${line(s.harbor, "Harbor installed", `Install: <pre>${esc(s.install_harbor)}</pre>`)}
+    ${line(s.harbor_network, "Docker kernel supports Harbor's network allowlist (CONFIG_NFT_FIB_INET)", "Update WSL in an admin PowerShell: <code>wsl --update</code>, then <code>wsl --shutdown</code> and restart Docker Desktop.")}
+  </table><p class="muted">Repo: <code>${esc(s.repo)}</code></p>`;
+}
+$("#recheck").onclick = () => loadStatus(true);
+async function buildImage() { const j = await api("/api/build-image", {body: {}}); openJob(j.id); show("jobs"); }
+$("#saveEnv").onclick = async () => {
+  const body = {}; if ($("#envToken").value) body.CLAUDE_CODE_OAUTH_TOKEN = $("#envToken").value;
+  if ($("#envUrl").value) body.US_EDU_MCP_URL = $("#envUrl").value;
+  try { const r = await api("/api/env", {body}); $("#envToken").value = $("#envUrl").value = "";
+        $("#envMsg").innerHTML = `<span class="okmsg">Saved.</span> ${esc(r.warning)}`; loadStatus(true);
+  } catch (e) { $("#envMsg").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+};
+
+/* ---------- models & tasks ---------- */
+function renderModels() {
+  $("#models").innerHTML = S.models.map(m => `<label class="model ${S.selModels.has(m.id) ? "on" : ""}">
+    <input type="checkbox" data-model="${m.id}" ${S.selModels.has(m.id) ? "checked" : ""}>
+    <span><b>${esc(m.label)}</b><small><code>${m.id}</code> · ${esc(m.note)}</small></span></label>`).join("");
+}
+function renderRunners() {
+  document.querySelectorAll("#runners input").forEach(i => { i.checked = S.runners.has(i.dataset.runner); i.closest(".model").classList.toggle("on", i.checked); });
+}
+$("#runners").onchange = e => { const r = e.target.dataset.runner; e.target.checked ? S.runners.add(r) : S.runners.delete(r);
+  renderRunners(); renderPlan(); if (S.status) loadStatus(); };
+$("#models").onchange = e => { const id = e.target.dataset.model; e.target.checked ? S.selModels.add(id) : S.selModels.delete(id); renderModels(); renderPlan(); };
+
+function visibleTasks() {
+  const f = $("#taskFilter").value.trim().toLowerCase();
+  return S.tasks.filter(t => !f || String(t.number) === f || t.slug.includes(f) || t.question.toLowerCase().includes(f) || t.subject.toLowerCase().includes(f));
+}
+function renderTasks() {
+  const all = $("#allTasks").checked;
+  const groups = {};
+  visibleTasks().forEach(t => (groups[t.subject] ??= []).push(t));
+  $("#tasks").style.opacity = all ? .55 : 1;
+  $("#tasks").innerHTML = Object.keys(groups).sort().map(sub => {
+    const ts = groups[sub], on = ts.every(t => S.selTasks.has(t.slug));
+    return `<div class="subject"><input type="checkbox" data-subject="${esc(sub)}" ${on && !all ? "checked" : ""} ${all ? "disabled" : ""}>${esc(sub)} <span class="muted">(${ts.length})</span></div>` +
+      ts.map(t => `<label class="task"><input type="checkbox" data-slug="${t.slug}" ${all || S.selTasks.has(t.slug) ? "checked" : ""} ${all ? "disabled" : ""}>
+        <span class="num">${t.number ?? ""}</span><span><code>${t.slug}</code><div class="q">${esc(t.question)}</div></span></label>`).join("");
+  }).join("") || `<div class="task muted">No task matches.</div>`;
+  $("#taskCount").textContent = `· ${all ? S.tasks.length : S.selTasks.size} of ${S.tasks.length} selected`;
+  renderPlan();
+}
+$("#tasks").onchange = e => {
+  if (e.target.dataset.slug) e.target.checked ? S.selTasks.add(e.target.dataset.slug) : S.selTasks.delete(e.target.dataset.slug);
+  if (e.target.dataset.subject) S.tasks.filter(t => t.subject === e.target.dataset.subject && visibleTasks().includes(t))
+      .forEach(t => e.target.checked ? S.selTasks.add(t.slug) : S.selTasks.delete(t.slug));
+  renderTasks();
+};
+$("#allTasks").onchange = renderTasks;
+$("#taskFilter").oninput = () => { if ($("#taskFilter").value) $("#allTasks").checked = false; renderTasks(); };
+$("#selVisible").onclick = () => { $("#allTasks").checked = false; visibleTasks().forEach(t => S.selTasks.add(t.slug)); renderTasks(); };
+$("#selNone").onclick = () => { $("#allTasks").checked = false; S.selTasks.clear(); renderTasks(); };
+["k", "n", "timeout", "skill", "customModel", "parallel"].forEach(id => $("#" + id).oninput = renderPlan);
+
+function chosenModels() {
+  const c = $("#customModel").value.trim();
+  return [...S.models.map(m => m.id).filter(id => S.selModels.has(id)), ...(c ? [c] : [])];
+}
+function chosenTasks() { return $("#allTasks").checked ? "all" : S.tasks.map(t => t.slug).filter(s => S.selTasks.has(s)); }
+function renderPlan() {
+  const models = chosenModels(), tasks = chosenTasks(), k = +$("#k").value || 0, n = +$("#n").value || 1;
+  const nt = tasks === "all" ? S.tasks.length : tasks.length, trials = nt * k;
+  const skill = $("#skill").value.trim(), runners = [...S.runners], arms = models.length * runners.length;
+  $("#plan").innerHTML = `<b>${models.length}</b> model(s) × <b>${runners.length}</b> runner(s) × <b>${nt}</b> task(s) × k=<b>${k}</b> = <b>${trials * arms}</b> trials
+     ${arms > 1 ? `<span class="muted">(${trials} per model and runner, ${$("#parallel").value === "1" ? "all at the same time" : "one after another"})</span>` : ""}
+     ${S.runners.has("harbor") ? `<div class="muted" style="margin-top:4px">Harbor builds each task's container image the first time it runs it (a few minutes per task, once).</div>` : ""}
+     ${trials * arms > 40 ? `<div class="warnbox">Each trial uses your Claude plan quota and a full arm can take hours. Trials that end <code>rate_limited</code> are not scored; re-run them from the Results tab.</div>` : ""}`;
+  const t = tasks === "all" ? "all" : (tasks.length > 3 ? tasks.slice(0, 3).join(" ") + ` … (+${tasks.length - 3})` : tasks.join(" "));
+  const hi = tasks === "all" ? "" : " " + (tasks.length > 3 ? tasks.slice(0, 3).map(x => "-i " + x).join(" ") + ` … (+${tasks.length - 3})` : tasks.map(x => "-i " + x).join(" "));
+  $("#cmdPreview").textContent = models.flatMap(m => runners.map(r => r === "tbench"
+    ? `uv run --project tbench-harness-claude tbench run --model ${m} --k ${k} --n ${n} --timeout ${$("#timeout").value}${skill ? " --skill " + skill : ""} --tasks ${t || "(none)"}`
+    : `harbor run -p ipeds-tbench/tasks -a claude-code -m anthropic/${m} -k ${k} -n ${n} -o runs-harbor --mcp-config <us-edu-mcp> --ak version=2.1.237 --ak disallowed_tools=Bash,WebFetch,WebSearch,NotebookEdit …${skill ? " --skill " + skill : ""}${hi}`)).join("\n") || "(pick a model and a runner)";
+  $("#launch").disabled = !models.length || !nt || !k || !runners.length;
+}
+$("#launch").onclick = async () => {
+  $("#launchMsg").innerHTML = "";
+  try {
+    const job = await api("/api/jobs", {body: {models: chosenModels(), runners: [...S.runners], tasks: chosenTasks(), k: +$("#k").value, n: +$("#n").value,
+      timeout: +$("#timeout").value, skill: $("#skill").value.trim(), parallel: $("#parallel").value === "1"}});
+    openJob(job.id); livePick = null; show("live");
+  } catch (e) { $("#launchMsg").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+};
+
+/* ---------- jobs ---------- */
+async function loadJobs() {
+  S.jobs = await api("/api/jobs");
+  const runs = await api("/api/runs"); S.runs = runs;
+  const byName = Object.fromEntries(runs.map(r => [r.name, r]));
+  $("#jobList").innerHTML = S.jobs.length ? `<table><tr><th>Started</th><th>Job</th><th>State</th><th>Progress</th></tr>` +
+    S.jobs.map(j => {
+      const prog = j.steps.map(s => { const r = byName[s.run_dir]; const tot = s.trials || r?.expected;
+        return s.model ? `<div class="row" style="gap:6px"><code style="width:210px">${s.model} · ${s.runner || "tbench"}</code>
+          <div class="bar" style="width:120px"><i style="width:${r && tot ? 100 * r.done / tot : 0}%"></i></div>
+          <span class="muted">${r ? r.done : 0}/${tot ?? "?"}${r?.mean != null ? " · mean " + fmt(r.mean) : ""}</span></div>` : ""; }).join("");
+      return `<tr class="click" onclick="openJob('${j.id}')"><td>${new Date(j.created * 1000).toLocaleString()}</td>
+        <td>${esc(j.label)}</td><td class="state ${j.state}">${j.state}</td><td>${prog}</td></tr>`;
+    }).join("") + "</table>" : "No jobs yet.";
+  if (S.currentJob) pollLog();
+}
+async function openJob(id) {
+  if (S.currentJob !== id) { S.currentJob = id; S.logOffset = 0; $("#jobLog").textContent = ""; }
+  $("#jobPanel").style.display = ""; await pollLog();
+}
+async function pollLog() {
+  const id = S.currentJob; if (!id) return;
+  const r = await api(`/api/jobs/${id}/log?offset=${S.logOffset}`);
+  if (id !== S.currentJob) return;
+  const pre = $("#jobLog"), atEnd = pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 30;
+  pre.textContent += r.text; S.logOffset = r.offset; if (atEnd) pre.scrollTop = pre.scrollHeight;
+  const j = r.job;
+  $("#jobTitle").innerHTML = `${esc(j.label)} · <span class="state ${j.state}">${j.state}</span>`;
+  $("#cancelJob").style.display = j.state === "running" ? "" : "none";
+  $("#jobSteps").innerHTML = j.steps.map(s => s.model ? `<div>${s.model} on ${s.runner || "tbench"}: <span class="state ${s.state}">${s.state}</span>
+     ${s.run_dir ? ` → <a href="#" onclick="openRun('${s.run_dir}');return false">${s.run_dir}</a>` : ""}</div>` : "").join("");
+}
+$("#cancelJob").onclick = async () => {
+  if (!confirm("Stop this job? Trials already finished stay in the ledger; in-flight trials are lost.")) return;
+  await api(`/api/jobs/${S.currentJob}/cancel`, {body: {}});
+};
+
+/* ---------- results ---------- */
+/* runner filter, shared by Results and Compare, remembered across reloads */
+const shownRuns = () => S.runs.filter(r => S.runnerFilter === "all" || r.runner === S.runnerFilter);
+document.querySelectorAll(".runnerFilter").forEach(sel => {
+  sel.value = S.runnerFilter;
+  sel.onchange = () => {
+    S.runnerFilter = sel.value; localStorage.setItem("runnerFilter", sel.value);
+    document.querySelectorAll(".runnerFilter").forEach(o => o.value = sel.value);
+    loadRuns(); fillCompare();
+  };
+});
+async function loadRuns() {
+  S.runs = await api("/api/runs");
+  const runs = shownRuns(), hidden = S.runs.length - runs.length;
+  $("#runList").innerHTML = (runs.length ? `<table><tr><th></th><th>Run</th><th>Runner</th><th>Model</th><th>Arm</th><th>Progress</th>
+    <th class="num">Mean</th><th class="num">Solved</th><th>Not measured</th><th class="num">Cost</th></tr>` +
+    runs.map(r => `<tr class="click" onclick="openRun('${r.name}')">
+      <td onclick="event.stopPropagation()"><input type="checkbox" data-tick="${r.name}" ${S.ticked.has(r.name) ? "checked" : ""}></td>
+      <td><code>${r.dir}</code>${r.running ? ' <span class="state running">running</span>' : (r.runner === "tbench" && !r.has_report ? ' <span class="muted">(no report.md)</span>' : "")}</td>
+      <td>${r.runner}</td><td>${esc(r.model)}</td><td>${esc(r.arm)}</td>
+      <td><div class="bar"><i style="width:${r.expected ? 100 * r.done / r.expected : 0}%"></i></div><span class="muted">${r.done}/${r.expected ?? "?"}</span></td>
+      <td class="num"><b>${fmt(r.mean, 4)}</b></td><td class="num">${r.solved}/${r.measured}</td>
+      <td>${Object.entries(r.unmeasured).map(([k, v]) => `${v} ${k}`).join(", ") || "0"}</td>
+      <td class="num">$${r.cost.toFixed(2)}</td></tr>`).join("") + "</table>"
+    : (S.runs.length ? `No ${S.runnerFilter} runs.` : `No runs yet. They appear here as soon as a run starts.`))
+    + (hidden ? `<p class="muted" style="margin:8px 0 0">${hidden} run(s) from the other runner hidden by the Runner filter.</p>` : "");
+  $("#exportBtn").disabled = !tickedShown().length;
+  if (S.currentRun) renderRun(S.currentRun, true);
+}
+$("#runList").onchange = e => { const n = e.target.dataset.tick; if (!n) return;
+  e.target.checked ? S.ticked.add(n) : S.ticked.delete(n); $("#exportBtn").disabled = !tickedShown().length; };
+const tickedShown = () => shownRuns().map(r => r.name).filter(n => S.ticked.has(n));
+$("#exportBtn").onclick = async () => {
+  const md = await api("/api/export?runs=" + encodeURIComponent(tickedShown().join(",")));
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([md], {type: "text/markdown"}));
+  a.download = "ipeds-baseline-failures.md"; a.click();
+};
+
+async function openRun(name) { show("results"); S.currentRun = name; await renderRun(name); $("#runPanel").scrollIntoView({behavior: "smooth"}); }
+async function renderRun(name, quietRefresh) {
+  const d = await api("/api/runs/" + name); const s = d.summary; S.runData = d;
+  if (quietRefresh && document.activeElement?.classList.contains("note")) return; // don't clobber typing
+  const unmeasuredTasks = d.tasks.filter(t => t.unmeasured).map(t => t.task);
+  const below = d.tasks.filter(t => t.mean != null && t.mean < 1);
+  $("#runPanel").style.display = "";
+  $("#runPanel").innerHTML = `<div class="spread"><h2 style="margin:0">${esc(s.model)} · ${esc(s.arm)} · ${s.runner} · <code>${s.dir}</code></h2>
+      <div class="row">
+        ${unmeasuredTasks.length ? `<button class="btn" onclick="rerun(${esc(JSON.stringify(unmeasuredTasks))}, '${esc(s.model)}', ${s.k || 3}, '${s.runner}')">Re-run ${unmeasuredTasks.length} task(s) with unmeasured trials</button>` : ""}
+        ${below.length ? `<button class="btn" onclick="rerun(${esc(JSON.stringify(below.map(t => t.task)))}, '${esc(s.model)}', ${s.k || 3}, '${s.runner}')">Re-run ${below.length} task(s) below 1.0</button>` : ""}
+        ${s.runner === "tbench" ? `<button class="btn" onclick="rerender('${s.name}')">Re-render report.md</button>` : ""}
+      </div></div>
+    <div class="stats" style="margin-top:12px">
+      <div class="stat"><b>${fmt(s.mean, 4)}</b><span>mean reward (measured only)</span></div>
+      <div class="stat"><b>${s.solved}/${s.measured}</b><span>trials solved (1.0)</span></div>
+      <div class="stat"><b>${s.done}/${s.expected ?? "?"}</b><span>trials recorded</span></div>
+      <div class="stat"><b>${Object.values(s.unmeasured).reduce((a, b) => a + b, 0)}</b><span>not measured ${Object.entries(s.unmeasured).map(([k, v]) => `· ${v} ${k}`).join(" ")}</span></div>
+      <div class="stat"><b>$${s.cost.toFixed(2)}</b><span>cost (reported)</span></div>
+    </div>
+    <p class="muted">Click a score to open that trial. For each task below 1.0, write one line on what went wrong — saved to <code>${s.runner === "harbor" ? "runs-harbor" : "runs"}/${s.dir}/ui-notes.json</code> and used by the export. The grey text is a factual hint from <code>grade.wrong</code> / <code>grade.missing</code>; check the transcript before you trust it.</p>
+    <table><tr><th>Task</th><th class="num">Mean</th><th>Trials</th><th style="width:42%">What went wrong</th></tr>
+    ${d.tasks.map(t => { const needs = (t.mean != null && t.mean < 1) || t.unmeasured;
+      const hints = [...new Set(t.trials.map(x => x.hint).filter(Boolean))].join(" | ");
+      return `<tr><td><code>${t.task}</code></td><td class="num"><b>${fmt(t.mean)}</b></td>
+        <td>${t.trials.map(x => `<span class="score ${scoreCls(x.reward)}" title="${esc(x.stop)}" onclick="openTrial('${s.name}','${x.ref}')">${x.reward == null ? "–" : x.reward.toFixed(2)}</span>`).join("")}</td>
+        <td>${needs ? `<textarea class="note" rows="2" data-task="${t.task}" placeholder="One line on what went wrong (grader details below)">${esc(t.note)}</textarea>
+          <details class="why"${S.openWhy.has(t.task) ? " open" : ""} data-task="${t.task}"><summary>Grader details: ${esc(hints.length > 90 ? hints.slice(0, 90) + "…" : hints)}</summary>
+            ${t.trials.filter(x => x.detail || x.hint).map(x => whyBlock(s.name, x)).join("")}</details>` : ""}</td></tr>`; }).join("")}
+    </table>
+    ${d.report ? `<details style="margin-top:12px"><summary>report.md</summary><pre>${esc(d.report)}</pre></details>` : ""}`;
+  $("#runPanel").querySelectorAll(".note").forEach(inp => {
+    const fit = () => { inp.style.height = "auto"; inp.style.height = inp.scrollHeight + 2 + "px"; };
+    fit(); inp.oninput = fit;
+    inp.onchange = () => api(`/api/runs/${s.name}/notes`, {body: {task: inp.dataset.task, note: inp.value}});
+  });
+  // keep dropdowns open across the auto-refresh
+  $("#runPanel").querySelectorAll("details.why").forEach(dt => dt.ontoggle = () =>
+    dt.open ? S.openWhy.add(dt.dataset.task) : S.openWhy.delete(dt.dataset.task));
+}
+function whyBlock(run, x) {
+  const d = x.detail || {wrong: [], missing: [], unexpected: []}, list = v => (v || []).map(esc).join(", ");
+  return `<div class="trialwhy"><b>Trial ${esc(String(x.trial))}</b> · ${x.reward == null ? "not measured" : x.reward.toFixed(2)} · ${esc(x.stop || "")}
+    · <a href="#" onclick="openTrial('${run}','${x.ref}');return false">open transcript</a>
+    ${d.why ? `<div>${esc(d.why)}</div>` : ""}
+    ${d.error ? `<div>Grader error: ${esc(d.error)}</div>` : ""}
+    ${d.contract_clean === false ? `<div>Answer shape broke the file contract.</div>` : ""}
+    ${d.missing.length ? `<div>Missing years: ${list(d.missing)}</div>` : ""}
+    ${d.unexpected.length ? `<div>Unexpected years: ${list(d.unexpected)}</div>` : ""}
+    ${d.wrong.length ? `<table><tr><th>Year</th><th class="num">Expected</th><th class="num">Got</th></tr>
+      ${d.wrong.map(w => `<tr><td>${esc(w.year)}</td><td class="num">${list(w.expected)}</td><td class="num">${list(w.actual)}</td></tr>`).join("")}</table>` : ""}
+    ${!d.why && !d.error && !d.missing.length && !d.unexpected.length && !d.wrong.length ? `<div>${esc(x.hint)}</div>` : ""}</div>`;
+}
+function rerun(tasks, model, k, runner) {
+  S.runners = new Set([runner || "tbench"]); renderRunners();
+  $("#allTasks").checked = false; $("#taskFilter").value = ""; S.selTasks = new Set(tasks);
+  S.selModels = new Set(S.models.some(m => m.id === model) ? [model] : []);
+  $("#customModel").value = S.models.some(m => m.id === model) ? "" : model; $("#k").value = k;
+  renderModels(); renderTasks(); show("run"); window.scrollTo({top: document.body.scrollHeight, behavior: "smooth"});
+}
+async function rerender(name) { const j = await api("/api/report", {body: {run: name}}); setTimeout(() => renderRun(name), 4000); }
+
+async function openTrial(run, trial) {
+  const d = await api(`/api/runs/${run}/trials/${trial}`); const t = d.trial, g = t.grade || {};
+  const wrong = Object.entries(g.wrong || {});
+  $("#modalBody").innerHTML = `<div class="spread"><h2 style="margin:0">Trial ${esc(t.trial || trial)} · <code>${esc(t.task)}</code></h2>
+      <button class="btn" onclick="$('#modal').classList.remove('on')">Close</button></div>
+    <div class="stats" style="margin-top:12px">
+      <div class="stat"><b>${t.reward == null ? "–" : fmt(t.reward)}</b><span>reward${t.passed ? " · passed" : ""}</span></div>
+      <div class="stat"><b>${esc(t.stop)}</b><span>${esc(t.why)}</span></div>
+      <div class="stat"><b>${g.rows_correct ?? "–"}/${g.rows_expected ?? "–"}</b><span>years correct</span></div>
+      <div class="stat"><b>${t.turns ?? "–"}</b><span>turns · ${t.seconds ?? "–"} s</span></div>
+      <div class="stat"><b>${esc(t.model || "?")}</b><span>model that served</span></div>
+    </div>
+    ${t.note ? `<div class="warnbox">${esc(t.note)}</div>` : ""}
+    ${g.contract_clean === false ? `<div class="warnbox">contract_clean is false: the answer's shape broke the file contract.</div>` : ""}
+    ${wrong.length ? `<h2 style="margin-top:14px">Wrong years</h2><table><tr><th>Year</th><th>Expected</th><th>Actual</th></tr>
+      ${wrong.map(([y, v]) => `<tr><td>${esc(y)}</td><td>${esc((v.expected || []).join(", "))}</td><td>${esc((v.actual || []).join(", "))}</td></tr>`).join("")}</table>` : ""}
+    ${(g.missing || []).length ? `<p><b>Missing years:</b> ${esc(g.missing.join(", "))}</p>` : ""}
+    ${Object.keys(g.unexpected || {}).length ? `<p><b>Unexpected years:</b> ${esc(Object.keys(g.unexpected).join(", "))}</p>` : ""}
+    <details ${d.answer ? "open" : ""} style="margin-top:12px"><summary>answer.jsonl</summary><pre>${esc(d.answer || "(no answer file)")}</pre></details>
+    <details open style="margin-top:12px"><summary>Transcript (${d.timeline.length} events)</summary><div class="tl">
+      ${d.timeline.map(e => `<div class="${e.kind}">${e.kind === "call" ? "→ <b>" + esc(e.tool) + "</b>  " : e.kind === "result" || e.kind === "error" ? "← " : e.kind === "end" ? "── " : ""}${esc(e.text)}</div>`).join("") || "<div>(no stream.jsonl)</div>"}
+    </div></details>
+    <details style="margin-top:12px"><summary>prompt.txt</summary><pre>${esc(d.prompt)}</pre></details>
+    ${d.stderr ? `<details style="margin-top:12px"><summary>${S.runData?.summary?.runner === "harbor" ? "trial.log" : "stderr.txt"}</summary><pre>${esc(d.stderr)}</pre></details>` : ""}`;
+  $("#modal").classList.add("on");
+}
+$("#modal").onclick = e => { if (e.target.id === "modal") e.target.classList.remove("on"); };
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("#modal").classList.remove("on"); });
+
+/* ---------- live ---------- */
+const dur = s => s == null ? "–" : s < 60 ? `${Math.round(s)}s` : s < 3600 ? `${Math.floor(s / 60)}m ${String(Math.round(s % 60)).padStart(2, "0")}s` : `${Math.floor(s / 3600)}h ${Math.round(s % 3600 / 60)}m`;
+let livePick = null;
+$("#liveRun").onchange = () => { livePick = $("#liveRun").value; loadLive(); };
+async function loadLive() {
+  const runs = await api("/api/runs");
+  if (!runs.length) { $("#liveBody").innerHTML = `<div class="panel muted">No runs yet.</div>`; return; }
+  const name = (livePick && runs.some(r => r.name === livePick)) ? livePick : (runs.find(r => r.running) || runs[0]).name;
+  $("#liveRun").innerHTML = runs.map(r => `<option value="${r.name}" ${r.name === name ? "selected" : ""}>${r.running ? "● " : ""}${r.runner} · ${r.dir}</option>`).join("");
+  const d = await api(`/api/runs/${name}/live`), s = d.summary;
+  const timed = d.finished.filter(f => f.seconds && f.stop !== "harness_error");
+  const avg = timed.length ? timed.reduce((a, f) => a + f.seconds, 0) / timed.length : null;
+  const remaining = s.expected != null ? s.expected - s.done : null;
+  let eta = "after the first trial finishes";
+  if (avg && remaining != null) {
+    const work = remaining * avg - d.in_flight.reduce((a, t) => a + Math.min(t.elapsed, avg * 0.9), 0);
+    eta = remaining === 0 ? "done" : "about " + dur(Math.max(work, 0) / Math.max(s.n || 1, 1));
+  }
+  $("#liveBody").innerHTML = `
+    <div class="panel"><div class="stats">
+      <div class="stat"><b>${s.done}/${s.expected ?? "?"}</b><span>trials finished · ${esc(s.model)}</span></div>
+      <div class="stat"><b>${d.in_flight.length}</b><span>running now (n=${s.n ?? "?"})</span></div>
+      <div class="stat"><b>${avg ? dur(avg) : "–"}</b><span>average per trial so far</span></div>
+      <div class="stat"><b>${s.running || remaining ? eta : "done"}</b><span>estimated time left</span></div>
+      <div class="stat"><b>${fmt(s.mean, 3)}</b><span>mean reward so far</span></div>
+    </div><div class="bar" style="height:8px"><i style="width:${s.expected ? 100 * s.done / s.expected : 0}%"></i></div></div>
+    ${d.in_flight.map(t => `<div class="panel">
+      <div class="spread"><h2 style="margin:0">Trial ${esc(t.label)} · <code>${esc(t.task)}</code></h2>
+        <span class="muted">${t.phase ? `<b>${esc(t.phase)}</b> · ` : ""}running ${dur(t.elapsed)} · ${t.calls} tool calls${t.errors ? ` · <span style="color:var(--bad)">${t.errors} tool errors</span>` : ""} ·
+        last activity ${t.idle == null ? "–" : dur(t.idle) + " ago"}${t.idle > 300 ? ' <span style="color:var(--warn)">(quiet)</span>' : ""}</span></div>
+      <div class="tl" style="margin-top:8px">${t.recent.map(e => `<div class="${e.kind}">${e.kind === "call" ? "→ <b>" + esc(e.tool) + "</b>  " : e.kind === "result" || e.kind === "error" ? "← " : e.kind === "end" ? "── " : ""}${esc(e.text.length > 300 ? e.text.slice(0, 300) + "…" : e.text)}</div>`).join("") || "<div>starting container…</div>"}</div>
+    </div>`).join("")}
+    ${!d.in_flight.length && s.running ? `<div class="panel muted">Between trials…</div>` : ""}
+    <div class="panel"><h2>Finished trials</h2>${d.finished.length ? `<table><tr><th>Trial</th><th>Task</th><th class="num">Reward</th><th>Stop</th><th class="num">Time</th><th class="num">Turns</th></tr>
+      ${d.finished.map(f => `<tr class="click" onclick="openTrial('${name}','${f.ref}')"><td>${f.trial}</td><td><code>${esc(f.task)}</code></td>
+        <td class="num"><span class="score ${scoreCls(f.reward)}">${f.reward == null ? "–" : f.reward.toFixed(2)}</span></td><td>${esc(f.stop)}</td>
+        <td class="num">${dur(f.seconds)}</td><td class="num">${f.turns ?? "–"}</td></tr>`).join("")}</table>` : `<span class="muted">None yet.</span>`}</div>`;
+}
+
+/* ---------- compare ---------- */
+async function fillCompare() {
+  S.runs = await api("/api/runs");
+  const runs = shownRuns();
+  const opts = runs.map(r => `<option value="${r.name}">${r.runner} · ${r.dir} (mean ${fmt(r.mean)})</option>`).join("");
+  const a = $("#cmpA").value, b = $("#cmpB").value;
+  $("#cmpA").innerHTML = opts; $("#cmpB").innerHTML = opts;
+  const has = v => runs.some(r => r.name === v);
+  if (has(a)) $("#cmpA").value = a; else if (runs[1]) $("#cmpA").value = runs[1].name;
+  if (has(b)) $("#cmpB").value = b; else if (runs[0]) $("#cmpB").value = runs[0].name;
+  $("#cmpGo").disabled = runs.length < 2;
+}
+$("#cmpGo").onclick = async () => {
+  const out = $("#cmpOut"); out.style.display = ""; out.textContent = "Running tbench compare…";
+  try { out.textContent = (await api(`/api/compare?control=${$("#cmpA").value}&treatment=${$("#cmpB").value}`)).text; }
+  catch (e) { out.textContent = e.message; }
+};
+
+/* ---------- boot & polling ---------- */
+(async () => {
+  [S.models, S.tasks] = await Promise.all([api("/api/models"), api("/api/tasks")]);
+  renderModels(); renderTasks(); loadStatus();
+  const jobs = await api("/api/jobs"); if (jobs.length) { S.currentJob = jobs[0].id; }
+  setInterval(() => {
+    if ($("#view-live").classList.contains("on")) loadLive();
+    else if ($("#view-jobs").classList.contains("on")) loadJobs();
+    else if ($("#view-results").classList.contains("on")) loadRuns();
+  }, 3000);
+  setInterval(() => loadStatus(), 30000);
+})();
+</script>
+</body>
+</html>

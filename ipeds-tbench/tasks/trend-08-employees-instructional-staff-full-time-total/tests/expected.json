@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "source": {
+    "publisher": "U.S. Department of Education, NCES",
+    "product": "IPEDS Trend Generator",
+    "landing_url": "https://nces.ed.gov/ipeds/TrendGenerator/",
+    "answer_url": "https://nces.ed.gov/ipeds/TrendGenerator/app/answer/5/51",
+    "answer_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/answer?subjectId=5&questionId=51",
+    "trend_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/trend",
+    "trend_request": {
+      "subjectId": 5,
+      "questionId": 51,
+      "filters": []
+    },
+    "retrieved_at": "2026-08-15T11:54:24Z",
+    "answer_response_sha256": "86e40b6c1022540ad8dd2055edc9caefa3cbd5597b4197bd76b18b32abcccf15",
+    "trend_response_sha256": "b97cc4a804e99bd00ed5dc477da26c971c1050ef64fe9747ca2f8aa0bc6b05fb"
+  },
+  "subject": {
+    "id": 5,
+    "name": "Employees and Instructional Staff"
+  },
+  "question": {
+    "id": 51,
+    "text": "How many full-time instructional staff are employed by degree-granting postsecondary institutions?",
+    "description": "Select this question to see the number of full-time instructional staff that are employed by degree-granting postsecondary institutions.",
+    "short_label": "Number of staff",
+    "data_year_label": "Fall",
+    "requires_rounding": false,
+    "composite_answer": false,
+    "composite_answer_labels": "",
+    "has_constant_dollars": false,
+    "current_question_year": {
+      "questionId": 51,
+      "tableName": "tg_view_HR_FullInstructionalStaff_2024 INNER JOIN HD2024 on tg_view_HR_FullInstructionalStaff_2024.unitid=HD2024.unitid",
+      "year": "2024",
+      "dataYear": "2024",
+      "selectList": "round( sum(HRTOTLT), 0)",
+      "conditionClause": "pset4flg in (1,3) and obereg<>9 and deggrant=1 and ((facstat in ( 20, 30,   42, 43, 44, 45 ) and arank > 0) or facstat=50)",
+      "tableNameExt": "",
+      "yearExt": "",
+      "dataYearExt": "",
+      "selectListExt": "",
+      "conditionClauseExt": ""
+    }
+  },
+  "table": {
+    "caption": "Number of full-time instructional staff",
+    "columns": [
+      "Year",
+      "Number of full-time instructional staff"
+    ],
+    "rows": [
+      [
+        "2024",
+        "741767"
+      ],
+      [
+        "2023",
+        "733401"
+      ],
+      [
+        "2022",
+        "727577"
+      ],
+      [
+        "2021",
+        "724044"
+      ],
+      [
+        "2020",
+        "727233"
+      ],
+      [
+        "2019",
+        "737013"
+      ],
+      [
+        "2018",
+        "730264"
+      ],
+      [
+        "2017",
+        "723824"
+      ],
+      [
+        "2016",
+        "716867"
+      ],
+      [
+        "2015",
+        "714105"
+      ],
+      [
+        "2013",
+        "704717"
+      ]
+    ]
+  },
+  "footnotes": [
+    "This table presents data collected from Title IV degree-granting institutions in the United States. ",
+    "The data do not include full-time instructional staff from institutions that have  less than 15 full-time staff.\r\nFull-time instructional staff from administrative offices are included.",
+    "SOURCE: U.S. Department of Education, National Center for Education Statistics, Integrated Postsecondary Education Data System (IPEDS), Human Resources component final data (fall 2013,  2015 - 2023) and provisional data (fall 2024)."
+  ]
+}

@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "source": {
+    "publisher": "U.S. Department of Education, NCES",
+    "product": "IPEDS Trend Generator",
+    "landing_url": "https://nces.ed.gov/ipeds/TrendGenerator/",
+    "answer_url": "https://nces.ed.gov/ipeds/TrendGenerator/app/answer/7/21",
+    "answer_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/answer?subjectId=7&questionId=21",
+    "trend_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/trend",
+    "trend_request": {
+      "subjectId": 7,
+      "questionId": 21,
+      "filters": []
+    },
+    "retrieved_at": "2026-08-15T11:54:24Z",
+    "answer_response_sha256": "1da38753b692d6d7947cbe8260633b51f506b0cbc68c042287148c609f4df8dd",
+    "trend_response_sha256": "63a0960d9a53dd54455b1c7391f914edb578c958df8892a1c29af0e35d266669"
+  },
+  "subject": {
+    "id": 7,
+    "name": "Graduation and Retention Rates"
+  },
+  "question": {
+    "id": 21,
+    "text": "What is the graduation rate within 150% of normal time at 2-year postsecondary institutions?",
+    "description": "Select this question to see the percent of undergraduate students who have completed a degree or certificate program within 150% of the normal time to complete that program at 2-year institutions. Results include the cohort of students who were full-time, first-time undergraduates intending to earn any degree or certificate and started their program three years before the data were reported (i.e., the status of students who were full-time, first-time in 2013 is reported in the 2016-17 collection year).",
+    "short_label": "Graduation rate",
+    "data_year_label": "Cohort Year",
+    "requires_rounding": false,
+    "composite_answer": false,
+    "composite_answer_labels": "",
+    "has_constant_dollars": false,
+    "current_question_year": {
+      "questionId": 21,
+      "tableName": "HD2024 INNER JOIN TG_VIEW_2yGRS2024 ON HD2024.UNITID = TG_VIEW_2yGRS2024.UNITID",
+      "year": "2024",
+      "dataYear": "2021",
+      "selectList": "CAST((SUM(C2GRRACE11T))*100.0/NULLIF(SUM(AC2GRRACE11T),0) as decimal(4,1))",
+      "conditionClause": "(PSET4FLG IN (1,3)) AND (OBEREG <> 9) AND AC2GRRACE11T>0",
+      "tableNameExt": "",
+      "yearExt": "",
+      "dataYearExt": "",
+      "selectListExt": "",
+      "conditionClauseExt": ""
+    }
+  },
+  "table": {
+    "caption": "Graduation rate within 150% of normal time at 2-year postsecondary institutions",
+    "columns": [
+      "Year",
+      "Graduation rate within 150% of normal time at 2-year postsecondary institutions"
+    ],
+    "rows": [
+      [
+        "2021",
+        "42.7"
+      ],
+      [
+        "2020",
+        "39.4"
+      ],
+      [
+        "2019",
+        "35.5"
+      ],
+      [
+        "2018",
+        "36.3"
+      ],
+      [
+        "2017",
+        "35.9"
+      ],
+      [
+        "2016",
+        "34.9"
+      ],
+      [
+        "2015",
+        "34.6"
+      ],
+      [
+        "2014",
+        "33.8"
+      ],
+      [
+        "2013",
+        "32.8"
+      ],
+      [
+        "2012",
+        "31.5"
+      ],
+      [
+        "2011",
+        "30.6"
+      ],
+      [
+        "2010",
+        "31.9"
+      ],
+      [
+        "2009",
+        "33.3"
+      ],
+      [
+        "2008",
+        "34"
+      ],
+      [
+        "2007",
+        "33"
+      ],
+      [
+        "2006",
+        "31.6"
+      ],
+      [
+        "2005",
+        "30.6"
+      ],
+      [
+        "2004",
+        "30.9"
+      ],
+      [
+        "2003",
+        "32.3"
+      ],
+      [
+        "2002",
+        "32.5"
+      ],
+      [
+        "2001",
+        "32.6"
+      ],
+      [
+        "2000",
+        "33.4"
+      ],
+      [
+        "1999",
+        "32"
+      ]
+    ]
+  },
+  "footnotes": [
+    "This table presents data collected from Title IV institutions in the United States. Prior to cohort year 2007, the data include only Title IV primarily postsecondary institutions.",
+    "SOURCE: U.S. Department of Education, National Center for Education Statistics, Integrated Postsecondary Education Data System (IPEDS), Graduation Rates component  final data (2002 - 2023) and provisional data (2024)."
+  ]
+}

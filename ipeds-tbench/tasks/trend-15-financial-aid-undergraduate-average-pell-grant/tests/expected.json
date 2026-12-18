@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "source": {
+    "publisher": "U.S. Department of Education, NCES",
+    "product": "IPEDS Trend Generator",
+    "landing_url": "https://nces.ed.gov/ipeds/TrendGenerator/",
+    "answer_url": "https://nces.ed.gov/ipeds/TrendGenerator/app/answer/8/36",
+    "answer_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/answer?subjectId=8&questionId=36",
+    "trend_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/trend",
+    "trend_request": {
+      "subjectId": 8,
+      "questionId": 36,
+      "filters": []
+    },
+    "retrieved_at": "2026-08-15T11:54:24Z",
+    "answer_response_sha256": "a38a23ea0482a12fc2ca3b868c6311509833b94b751a48f1af89bae3b1bc4b94",
+    "trend_response_sha256": "5cf5a5431865621bdba29780e610dad3b642fa75e8344e13f5ec89e724031f0f"
+  },
+  "subject": {
+    "id": 8,
+    "name": "Financial Aid"
+  },
+  "question": {
+    "id": 36,
+    "text": "What is the average amount of Pell grants awarded to undergraduate students?",
+    "description": "Select this question to see the average amount of Pell grants for undergraduate students",
+    "short_label": "Average amount",
+    "data_year_label": "Year",
+    "requires_rounding": false,
+    "composite_answer": false,
+    "composite_answer_labels": "",
+    "has_constant_dollars": true,
+    "current_question_year": {
+      "questionId": 36,
+      "tableName": "SFA2324 INNER JOIN HD2024 ON HD2024.UNITID = SFA2324.UNITID",
+      "year": "2024",
+      "dataYear": "2023-24",
+      "selectList": "case when sum(isnull(UPGRNTN,0)) <> 0 then cast(round(sum(cast(UPGRNTT as decimal(12,2)))/sum(UPGRNTN),0)  as int)  else NULL end",
+      "conditionClause": "PSET4FLG IN (1,3) AND ACT IN ('A', 'R', 'N', 'M') AND SECTOR <>0 AND OBEREG <> 9",
+      "tableNameExt": "",
+      "yearExt": "",
+      "dataYearExt": "",
+      "selectListExt": "",
+      "conditionClauseExt": ""
+    }
+  },
+  "table": {
+    "caption": "Average amount of Pell grants for undergraduate students",
+    "columns": [
+      "Year",
+      "Average amount of Pell grants for undergraduate students"
+    ],
+    "rows": [
+      [
+        "2023-24",
+        "5300"
+      ],
+      [
+        "2022-23",
+        "4876"
+      ],
+      [
+        "2021-22",
+        "4600"
+      ],
+      [
+        "2020-21",
+        "4569"
+      ],
+      [
+        "2019-20",
+        "4495"
+      ],
+      [
+        "2018-19",
+        "4416"
+      ],
+      [
+        "2017-18",
+        "4271"
+      ],
+      [
+        "2016-17",
+        "4046"
+      ],
+      [
+        "2015-16",
+        "4026"
+      ],
+      [
+        "2014-15",
+        "3973"
+      ],
+      [
+        "2013-14",
+        "3946"
+      ],
+      [
+        "2012-13",
+        "3884"
+      ],
+      [
+        "2011-12",
+        "3861"
+      ],
+      [
+        "2010-11",
+        "4057"
+      ],
+      [
+        "2009-10",
+        "3975"
+      ],
+      [
+        "2008-09",
+        "3210"
+      ]
+    ]
+  },
+  "footnotes": [
+    "This table presents data collected from Title IV institutions in the United States. Prior to 2009-10, the data include only Title IV primarily postsecondary institutions.",
+    "noadjust|Amounts displayed are in current dollars.",
+    "SOURCE: U.S. Department of Education, National Center for Education Statistics, Integrated Postsecondary Education Data System (IPEDS), Student Financial Aid component final data (2001-02 - 2022-23) and provisional data (2023-24).",
+    "SOURCE: U.S. Department of Education, National Center for Education Statistics, Integrated Postsecondary Education Data System (IPEDS), Student Financial Aid component final data (2008-09 - 2022-23) and provisional data (2023-24).",
+    "Prior to academic year 2010-11, the data represents students receiving aid rather than students awarded aid. Students awarded grant/scholarship aid are included even if that aid was not accepted. Students receiving aid were included if the awarded aid was disbursed.",
+    "calendar|All amounts prior to 2023-24 were converted to 2023 dollars using the average Consumer Price Index values for the 12-month periods ending in December.",
+    "academic|All amounts prior to 2023-24 were converted to 2023-24 dollars using the average Consumer Price Index values for the 12-month periods beginning in July and ending in June."
+  ]
+}

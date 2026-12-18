@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "source": {
+    "publisher": "U.S. Department of Education, NCES",
+    "product": "IPEDS Trend Generator",
+    "landing_url": "https://nces.ed.gov/ipeds/TrendGenerator/",
+    "answer_url": "https://nces.ed.gov/ipeds/TrendGenerator/app/answer/4/210",
+    "answer_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/answer?subjectId=4&questionId=210",
+    "trend_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/trend",
+    "trend_request": {
+      "subjectId": 4,
+      "questionId": 210,
+      "filters": []
+    },
+    "retrieved_at": "2026-08-15T11:54:24Z",
+    "answer_response_sha256": "ef98bb7d177f31901a44937dfc9a52706b0cd3edc8ec6d9dca06aa6b6cc5fe35",
+    "trend_response_sha256": "2f4b9651ab91928a0b065772d463d0bb691944f6872c44d8758b1a40cda614cd"
+  },
+  "subject": {
+    "id": 4,
+    "name": "Degrees and Certificates Awarded"
+  },
+  "question": {
+    "id": 210,
+    "text": "How many students are awarded degrees/certificates at postsecondary institutions?",
+    "description": "Select this question to see the unduplicated count of students who earned degrees and/or certificates at postsecondary institutions over a 12-month period.  Data include students who earned degrees and/or certificates conferred between July 1 of one calendar year and June 30 of the next.  The unduplicated count of total number of completers is available for each award level. A student who earned multiple awards is counted once per award level.  For example, if a student earned a master's degree and a doctor's degree, he or she is included once in master's degrees and once in doctor's degrees.  A student who earned two master’s degrees should be counted only once in the master’s degree award level.  To avoid duplication, the BUILD TABLE function will not display a total across award levels. \r\n\r\nThe unduplicated count of students who earned an award is available separately by gender, race/ethnicity, or age categories. The counts are not available by any combinations of gender, race/ethnicity, and age categories. The counts of completers by age categories are only available when the results are limited by award level using the LIMIT RESULTS function or when the award level variable is selected as a row or column variable using the BUILD TABLE function.\r\n",
+    "short_label": "Number of students",
+    "data_year_label": "Completion Year",
+    "requires_rounding": false,
+    "composite_answer": false,
+    "composite_answer_labels": "",
+    "has_constant_dollars": false,
+    "current_question_year": {
+      "questionId": 210,
+      "tableName": "C2024_BC INNER JOIN HD2024 ON C2024_BC.UNITID = HD2024.UNITID",
+      "year": "2024",
+      "dataYear": "2023-24",
+      "selectList": "sum(CSTOTLT)",
+      "conditionClause": "AWLEVELC=0 and SECTOR <> 0 AND ACT IN ('A', 'N', 'M', 'R') AND PSET4FLG IN ('1','3') AND OBEREG <> 9",
+      "tableNameExt": "",
+      "yearExt": "",
+      "dataYearExt": "",
+      "selectListExt": "",
+      "conditionClauseExt": ""
+    }
+  },
+  "table": {
+    "caption": "Number of students awarded degrees/certificates at postsecondary institutions",
+    "columns": [
+      "Year",
+      "Number of students awarded degrees/certificates at postsecondary institutions"
+    ],
+    "rows": [
+      [
+        "2023-24",
+        "4829463"
+      ],
+      [
+        "2022-23",
+        "4737875"
+      ],
+      [
+        "2021-22",
+        "4751353"
+      ],
+      [
+        "2020-21",
+        "4770920"
+      ],
+      [
+        "2019-20",
+        "4673694"
+      ],
+      [
+        "2018-19",
+        "4694549"
+      ],
+      [
+        "2017-18",
+        "4618567"
+      ],
+      [
+        "2016-17",
+        "4597909"
+      ],
+      [
+        "2015-16",
+        "4553267"
+      ],
+      [
+        "2014-15",
+        "4547832"
+      ],
+      [
+        "2013-14",
+        "4551201"
+      ],
+      [
+        "2012-13",
+        "4534936"
+      ],
+      [
+        "2011-12",
+        "4538171"
+      ]
+    ]
+  },
+  "footnotes": [
+    "This table presents data collected from Title IV institutions in the United States. Prior to 2009-10, the data include only Title IV primarily postsecondary institutions.",
+    "SOURCE: U.S. Department of Education, National Center for Education Statistics, Integrated Postsecondary Education Data System (IPEDS), Completions component final data (2011-12 - 2022-23 and provisional data (2023-24)."
+  ]
+}

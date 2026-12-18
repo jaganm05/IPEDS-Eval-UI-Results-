@@ -1,0 +1,159 @@
+{
+    "schema_version": 1,
+    "id": "9edab173-2cd1-430c-bffb-d1a35039021f",
+    "task_name": "us-edu-tbench/trend-01-admissions-admitted-student-enrollment-rate",
+    "trial_name": "trend-01-admissions-admitted-stu__hGo7qCR",
+    "trial_uri": "file:///C:/Users/jagml/Downloads/us-edu-tbench-eval-main/us-edu-tbench-eval-main/runs-harbor/20261218-023239-claude-sonnet-5-5-noskill/trend-01-admissions-admitted-stu__hGo7qCR",
+    "task_id": {
+        "path": "ipeds-tbench\\tasks\\trend-01-admissions-admitted-student-enrollment-rate"
+    },
+    "source": "tasks",
+    "task_checksum": "50977922e68361217fd22f98e739710f5bcece21a785bd6c30790a09546c73fc",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": "ipeds-tbench\\tasks\\trend-01-admissions-admitted-student-enrollment-rate",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": "tasks"
+        },
+        "trial_name": "trend-01-admissions-admitted-stu__hGo7qCR",
+        "trials_dir": "runs-harbor\\20261218-023239-claude-sonnet-5-5-noskill",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": 1.0,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "claude-code",
+            "import_path": null,
+            "model_name": "anthropic/claude-sonnet-5-5",
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [
+                "api.anthropic.com",
+                "<US_EDU_MCP_HOST>"
+            ],
+            "kwargs": {
+                "version": "2.1.237",
+                "disallowed_tools": "Bash,WebFetch,WebSearch,NotebookEdit",
+                "disable_web_search": true
+            },
+            "env": {
+                "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
+                "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-5-5",
+                "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-sonnet-5-5",
+                "ANTHROPIC_DEFAULT_HAIKU_MODEL": "claude-sonnet-5-5",
+                "CLAUDE_CODE_SUBAGENT_MODEL": "claude-sonnet-5-5"
+            },
+            "mcp_servers": [
+                {
+                    "name": "us-edu-mcp",
+                    "transport": "streamable-http",
+                    "url": "<US_EDU_MCP_URL>",
+                    "command": null,
+                    "args": []
+                }
+            ]
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "record": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "42515a86-8f26-44d8-9a1d-4e999736eae9",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "claude-code",
+        "version": "2.1.237",
+        "model_info": {
+            "name": "claude-sonnet-5-5",
+            "provider": "anthropic"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 419848,
+        "n_cache_tokens": 376170,
+        "n_output_tokens": 6174,
+        "cost_usd": 0.467481,
+        "model_usage": {
+            "claude-sonnet-5-5": {
+                "n_input_tokens": 419848,
+                "n_cache_tokens": 376170,
+                "n_output_tokens": 6174,
+                "cost_usd": 0.274037
+            }
+        },
+        "rollout_details": null,
+        "metadata": {
+            "cost_source": "claude_code_estimate"
+        }
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 1.0
+        }
+    },
+    "verifier_environment_mode": "separate",
+    "exception_info": null,
+    "started_at": "2026-12-18T02:57:37.326355Z",
+    "finished_at": "2026-12-18T03:01:11.965285Z",
+    "environment_setup": {
+        "started_at": "2026-12-18T02:57:37.339375Z",
+        "finished_at": "2026-12-18T02:57:52.770976Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-18T02:57:52.770976Z",
+        "finished_at": "2026-12-18T02:59:50.777889Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-18T02:59:50.777889Z",
+        "finished_at": "2026-12-18T03:00:42.006379Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-18T03:00:54.058924Z",
+        "finished_at": "2026-12-18T03:01:11.964769Z"
+    },
+    "step_results": null,
+    "reward_valid": true
+}

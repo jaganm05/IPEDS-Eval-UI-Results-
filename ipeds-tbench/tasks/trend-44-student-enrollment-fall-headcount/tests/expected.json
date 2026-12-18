@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "source": {
+    "publisher": "U.S. Department of Education, NCES",
+    "product": "IPEDS Trend Generator",
+    "landing_url": "https://nces.ed.gov/ipeds/TrendGenerator/",
+    "answer_url": "https://nces.ed.gov/ipeds/TrendGenerator/app/answer/2/3",
+    "answer_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/answer?subjectId=2&questionId=3",
+    "trend_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/trend",
+    "trend_request": {
+      "subjectId": 2,
+      "questionId": 3,
+      "filters": []
+    },
+    "retrieved_at": "2026-08-15T11:54:24Z",
+    "answer_response_sha256": "bc136b14674ee1339336d67a3c358516cd6ee3482f250c7dc40f3d3a7c3376bb",
+    "trend_response_sha256": "d17c3cee340dcd44682b949d4152a85a25ad16573ae83858c5f40a3fff4353fe"
+  },
+  "subject": {
+    "id": 2,
+    "name": "Student Enrollment"
+  },
+  "question": {
+    "id": 3,
+    "text": "How many students enroll in postsecondary institutions in the fall?",
+    "description": "Select this question to see the number of students that have enrolled in postsecondary institutions in the United States in the fall of a given year. Data include students who have enrolled for credit in the fall of an academic year.",
+    "short_label": "Number of students",
+    "data_year_label": "Fall",
+    "requires_rounding": false,
+    "composite_answer": false,
+    "composite_answer_labels": "",
+    "has_constant_dollars": false,
+    "current_question_year": {
+      "questionId": 3,
+      "tableName": "TG_VIEW_EFRACE2024 INNER JOIN HD2024 ON TG_VIEW_EFRACE2024.UNITID = HD2024.UNITID",
+      "year": "2024",
+      "dataYear": "2024",
+      "selectList": "SUM(ISNULL(EFRACE11T, 0))",
+      "conditionClause": "PSET4FLG IN (1,3) AND ACT IN ('A', 'R', 'N', 'M') AND SECTOR <>0 AND OBEREG <> 9",
+      "tableNameExt": "",
+      "yearExt": "",
+      "dataYearExt": "",
+      "selectListExt": "",
+      "conditionClauseExt": ""
+    }
+  },
+  "table": {
+    "caption": "Number of students enrolled in postsecondary institutions in the fall",
+    "columns": [
+      "Year",
+      "Number of students enrolled in postsecondary institutions in the fall"
+    ],
+    "rows": [
+      [
+        "2024",
+        "20066904"
+      ],
+      [
+        "2023",
+        "19426353"
+      ],
+      [
+        "2022",
+        "18954628"
+      ],
+      [
+        "2021",
+        "19034838"
+      ],
+      [
+        "2020",
+        "19391922"
+      ],
+      [
+        "2019",
+        "19999916"
+      ],
+      [
+        "2018",
+        "20014723"
+      ],
+      [
+        "2017",
+        "20151151"
+      ],
+      [
+        "2016",
+        "20230012"
+      ],
+      [
+        "2015",
+        "20400164"
+      ],
+      [
+        "2014",
+        "20664180"
+      ],
+      [
+        "2013",
+        "20848050"
+      ],
+      [
+        "2012",
+        "21148181"
+      ],
+      [
+        "2011",
+        "21573798"
+      ],
+      [
+        "2010",
+        "21591742"
+      ],
+      [
+        "2009",
+        "20853423"
+      ],
+      [
+        "2008",
+        "19553784"
+      ],
+      [
+        "2007",
+        "18677469"
+      ],
+      [
+        "2006",
+        "18198370"
+      ],
+      [
+        "2005",
+        "17908209"
+      ],
+      [
+        "2004",
+        "17703635"
+      ],
+      [
+        "2003",
+        "17330775"
+      ],
+      [
+        "2002",
+        "17035027"
+      ]
+    ]
+  },
+  "footnotes": [
+    "This table presents data collected from Title IV institutions in the United States. Prior to Fall 2010, the data include only Title IV primarily postsecondary institutions.",
+    "SOURCE: U.S. Department of Education, National Center for Education Statistics, Integrated Postsecondary Education Data System (IPEDS), Fall Enrollment component  final data (2002 - 2023) and provisional data (2024)."
+  ]
+}

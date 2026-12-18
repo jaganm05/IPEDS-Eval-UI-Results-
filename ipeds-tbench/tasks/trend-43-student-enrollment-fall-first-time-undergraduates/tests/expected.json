@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "source": {
+    "publisher": "U.S. Department of Education, NCES",
+    "product": "IPEDS Trend Generator",
+    "landing_url": "https://nces.ed.gov/ipeds/TrendGenerator/",
+    "answer_url": "https://nces.ed.gov/ipeds/TrendGenerator/app/answer/2/5",
+    "answer_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/answer?subjectId=2&questionId=5",
+    "trend_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/trend",
+    "trend_request": {
+      "subjectId": 2,
+      "questionId": 5,
+      "filters": []
+    },
+    "retrieved_at": "2026-08-15T11:54:24Z",
+    "answer_response_sha256": "215d14de9c2dea3db79e49cc98c3545e00819101a7a4041881b9350cf60d642e",
+    "trend_response_sha256": "57f9c82a7655292f7d1e41fb6f0d7645f4d1d247a9b1aa10fcda179e57e36c4a"
+  },
+  "subject": {
+    "id": 2,
+    "name": "Student Enrollment"
+  },
+  "question": {
+    "id": 5,
+    "text": "How many degree-seeking undergraduate students are enrolled in postsecondary institutions for the first time in the fall?",
+    "description": "Select this question to see the number of degree/certificate-seeking undergraduate students that have enrolled in postsecondary institutions in the United States for the first time in the fall of a given year. These are students who have  had no previous postsecondary experience. Data include students who have enrolled for credit in the fall of an academic year.",
+    "short_label": "Number of students",
+    "data_year_label": "Fall",
+    "requires_rounding": false,
+    "composite_answer": false,
+    "composite_answer_labels": "",
+    "has_constant_dollars": false,
+    "current_question_year": {
+      "questionId": 5,
+      "tableName": "TG_VIEW_EFRACE_FTPT_2024 INNER JOIN HD2024 ON TG_VIEW_EFRACE_FTPT_2024.UNITID = HD2024.UNITID",
+      "year": "2024",
+      "dataYear": "2024",
+      "selectList": "SUM(isnull(EFRACET,0))",
+      "conditionClause": "(EFLevel = '31') AND (SECTOR <> 0) AND PSET4FLG IN ('1','3')  AND (ACT IN ('A', 'N', 'R', 'M'))  AND (OBEREG <> 9)",
+      "tableNameExt": "",
+      "yearExt": "",
+      "dataYearExt": "",
+      "selectListExt": "",
+      "conditionClauseExt": ""
+    }
+  },
+  "table": {
+    "caption": "Number of degree-seeking undergraduate students enrolled in postsecondary institutions for the first-time in the fall ",
+    "columns": [
+      "Year",
+      "Number of degree-seeking undergraduate students enrolled in postsecondary institutions for the first-time in the fall "
+    ],
+    "rows": [
+      [
+        "2024",
+        "3066637"
+      ],
+      [
+        "2023",
+        "2962013"
+      ],
+      [
+        "2022",
+        "2864567"
+      ],
+      [
+        "2021",
+        "2782246"
+      ],
+      [
+        "2020",
+        "2713343"
+      ],
+      [
+        "2019",
+        "2975219"
+      ],
+      [
+        "2018",
+        "3002330"
+      ],
+      [
+        "2017",
+        "3009234"
+      ],
+      [
+        "2016",
+        "3014737"
+      ],
+      [
+        "2015",
+        "3021413"
+      ],
+      [
+        "2014",
+        "3082927"
+      ],
+      [
+        "2013",
+        "3156765"
+      ],
+      [
+        "2012",
+        "3176802"
+      ],
+      [
+        "2011",
+        "3299666"
+      ],
+      [
+        "2010",
+        "3371169"
+      ],
+      [
+        "2009",
+        "3369707"
+      ],
+      [
+        "2008",
+        "3217597"
+      ],
+      [
+        "2007",
+        "2959305"
+      ],
+      [
+        "2006",
+        "2921549"
+      ],
+      [
+        "2005",
+        "2875841"
+      ],
+      [
+        "2004",
+        "2907277"
+      ],
+      [
+        "2003",
+        "2900552"
+      ],
+      [
+        "2002",
+        "2913082"
+      ]
+    ]
+  },
+  "footnotes": [
+    "This table presents data collected from Title IV institutions in the United States. Prior to Fall 2010, the data include only Title IV primarily postsecondary institutions.",
+    "SOURCE: U.S. Department of Education, National Center for Education Statistics, Integrated Postsecondary Education Data System (IPEDS), Fall Enrollment component final data (2002 - 2023) and provisional data (2024)."
+  ]
+}

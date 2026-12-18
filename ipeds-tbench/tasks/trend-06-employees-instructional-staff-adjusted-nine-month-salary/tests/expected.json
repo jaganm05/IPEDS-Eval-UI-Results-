@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "source": {
+    "publisher": "U.S. Department of Education, NCES",
+    "product": "IPEDS Trend Generator",
+    "landing_url": "https://nces.ed.gov/ipeds/TrendGenerator/",
+    "answer_url": "https://nces.ed.gov/ipeds/TrendGenerator/app/answer/5/50",
+    "answer_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/answer?subjectId=5&questionId=50",
+    "trend_api_url": "https://nces.ed.gov/ipeds/trendgenerator/api/trend",
+    "trend_request": {
+      "subjectId": 5,
+      "questionId": 50,
+      "filters": []
+    },
+    "retrieved_at": "2026-08-15T11:54:24Z",
+    "answer_response_sha256": "a9d91f2c879b852630e7ed2294d2079ea51b5de43ff76696e9043892b8638c43",
+    "trend_response_sha256": "3aa847534229241ed59723d34fb951e7c59dfed08e42c842645a452143353930"
+  },
+  "subject": {
+    "id": 5,
+    "name": "Employees and Instructional Staff"
+  },
+  "question": {
+    "id": 50,
+    "text": "What is the adjusted 9-month average salary of full-time instructional staff not in medical schools at Title IV degree-granting institutions?",
+    "description": "Select this question to see the adjusted 9-month average salary of full-time instructional staff not in medical schools  at Title IV degree-granting institutions.",
+    "short_label": "Average salary",
+    "data_year_label": "Fall",
+    "requires_rounding": false,
+    "composite_answer": false,
+    "composite_answer_labels": "",
+    "has_constant_dollars": true,
+    "current_question_year": {
+      "questionId": 50,
+      "tableName": "TG_View_HR_9MonthAVG_2024 INNER JOIN HD2024 on TG_View_HR_9MonthAVG_2024.unitid=HD2024.unitid",
+      "year": "2024",
+      "dataYear": "2024",
+      "selectList": "round( sum(cast(SAEQ9OT_7 as float)) / nullif(sum(cast(SATOTLT_7 as float)),0), 0)",
+      "conditionClause": "pset4flg in (1,3) and obereg<>9 and deggrant=1 ",
+      "tableNameExt": "",
+      "yearExt": "",
+      "dataYearExt": "",
+      "selectListExt": "",
+      "conditionClauseExt": ""
+    }
+  },
+  "table": {
+    "caption": "Adjusted 9-month average salary",
+    "columns": [
+      "Year",
+      "Adjusted 9-month average salary"
+    ],
+    "rows": [
+      [
+        "2024",
+        "100224"
+      ],
+      [
+        "2023",
+        "96784"
+      ],
+      [
+        "2022",
+        "92747"
+      ],
+      [
+        "2021",
+        "89177"
+      ],
+      [
+        "2020",
+        "87407"
+      ],
+      [
+        "2019",
+        "86205"
+      ],
+      [
+        "2018",
+        "84374"
+      ],
+      [
+        "2017",
+        "82328"
+      ],
+      [
+        "2016",
+        "80447"
+      ]
+    ]
+  },
+  "footnotes": [
+    "This table presents data collected from Title IV degree-granting institutions in the United States. ",
+    "Full-time instructional staff includes those on 9-, 10-, 11-, or 12-month contracts.  Total salary outlays for full-time instructional staff  on 10-, 11-, and 12-month contracts were adjusted to 9-month outlays by dividing the outlay for the longer contracts by their length and multiplying the result by 9. The “equated” outlays were then added to the outlays for 9-month staff, and the resulting sum was then divided by the total number of staff to determine an average salary. Salaries for staff on less-than-9-month contracts were not collected.",
+    "Full-time instructional staff from administrative offices are included.",
+    "SOURCE: U.S. Department of Education, National Center for Education Statistics, Integrated Postsecondary Education Data System (IPEDS), Human Resources component final data (fall 2016 - 2023) and provisional data (fall 2024).",
+    "noadjust|Amounts displayed are in current dollars.",
+    "calendar|All amounts prior to fall 2024 were converted to 2024 dollars using the average Consumer Price Index values for the 12-month periods ending in December.",
+    "academic|All amounts prior to fall 2024 were converted to 2024-245 dollars using the average Consumer Price Index values for the 12-month periods beginning in July and ending in June."
+  ]
+}
