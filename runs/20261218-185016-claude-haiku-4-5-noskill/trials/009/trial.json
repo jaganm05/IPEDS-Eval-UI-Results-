@@ -1,0 +1,20 @@
+{
+  "answer_sha256": null,
+  "arm": "noskill",
+  "cost_usd": 0.248099,
+  "grade": {},
+  "harness": "70e55ddd6002",
+  "measured": true,
+  "model": "claude-haiku-4-5",
+  "note": "",
+  "passed": false,
+  "reward": 0.0,
+  "seconds": 681.2,
+  "server": "54148a3ac41cdaddd30d8dbc764754e098ca4b8a7f5b481c4c462306bc5a9ae0",
+  "skill": "",
+  "stop": "no_answer_file",
+  "task": "trend-03-admissions-applications-received",
+  "trial": "009",
+  "turns": 26,
+  "why": "the agent finished without writing an answer file"
+}

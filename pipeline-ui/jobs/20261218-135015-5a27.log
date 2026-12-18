@@ -8,3 +8,20 @@ $ uv run --project tbench-harness-claude tbench run --model claude-haiku-4-5 --k
   006  trend-02-admissions-applicant-admission-rate      0.000  answered
   007  trend-03-admissions-applications-received         0.000  no_answer_file
   008  trend-03-admissions-applications-received         0.000  answered
+  009  trend-03-admissions-applications-received         0.000  no_answer_file
+  model claude-haiku-4-5   arm noskill
+  grader         93aff0220751
+  server         54148a3ac41c
+  tasks          3
+  trials         9
+  mean reward    0.2323        (over 9 measured)
+  solved (1.0)   1 / 9
+  not measured   0 / 9 trials (0.0%)
+  task                                                     mean                scores  unmeasured
+  trend-01-admissions-admitted-student-enrollment-rate    0.333        0.00 0.00 1.00           0
+  trend-02-admissions-applicant-admission-rate            0.364        0.55 0.55 0.00           0
+  trend-03-admissions-applications-received               0.000        0.00 0.00 0.00           0
+[exit 0]
+
+$ uv run --project tbench-harness-claude tbench run --model claude-sonnet-5-5 --k 3 --n 1 --timeout 1800 --tasks trend-01-admissions-admitted-student-enrollment-rate trend-02-admissions-applicant-admission-rate trend-03-admissions-applications-received
+  001  trend-01-admissions-admitted-student-enrollmen    1.000  answered

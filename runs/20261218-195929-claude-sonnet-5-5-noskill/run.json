@@ -1,0 +1,15 @@
+{
+  "arm": "noskill",
+  "harness": "70e55ddd6002",
+  "k": 3,
+  "model": "claude-sonnet-5-5",
+  "n": 1,
+  "server": "54148a3ac41cdaddd30d8dbc764754e098ca4b8a7f5b481c4c462306bc5a9ae0",
+  "skill": "",
+  "started_at": "20261218-195929",
+  "tasks": [
+    "trend-01-admissions-admitted-student-enrollment-rate",
+    "trend-02-admissions-applicant-admission-rate",
+    "trend-03-admissions-applications-received"
+  ]
+}
