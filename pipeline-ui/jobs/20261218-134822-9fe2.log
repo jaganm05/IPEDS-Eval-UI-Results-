@@ -1,0 +1,9 @@
+
+$ uv run --project tbench-harness-claude tbench run --model claude-haiku-4-5 --k 3 --n 3 --timeout 1800 --tasks all
+  001  trend-01-admissions-admitted-student-enrollmen        -  harness_error
+  003  trend-01-admissions-admitted-student-enrollmen        -  harness_error
+  002  trend-01-admissions-admitted-student-enrollmen        -  harness_error
+[exit 1]
+
+stopping 3 trial container(s)
+[cancelled]

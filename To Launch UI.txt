@@ -1,0 +1,22 @@
+IPEDS pipeline UI: start / stop
+
+Open Docker Desktop and wait until it says it's running.
+Open PowerShell and run:
+
+cd "C:\Users\jagml\Downloads\us-edu-tbench-eval-main\us-edu-tbench-eval-main"
+python pipeline-ui\server.py (should be your location)
+
+Open http://127.0.0.1:8765 in your browser.
+
+Keep that PowerShell window open. Closing it stops the UI.
+
+To stop: press Ctrl+C in that PowerShell window.
+
+Dependencies/Downloads:
+
+Install Docker Desktop, uv, Node.js and Claude Code. For Harbor, also run uv tool install harbor and, on Windows, update WSL (wsl --update).
+
+Run cp .env.example .env, then fill in their own token (from claude setup-token; needs a paid Claude plan) and the data-server URL. The URL should come from Rupen (the repo owner), not from you.
+
+Build the image: docker build -t tbench-claude:2.1.237 tbench-harness-claude/image.
+Start the UI: python pipeline-ui/server.py, then open http://127.0.0.1:8765. The Setup tab shows anything that's missing.

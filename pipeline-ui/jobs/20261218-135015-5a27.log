@@ -1,0 +1,10 @@
+
+$ uv run --project tbench-harness-claude tbench run --model claude-haiku-4-5 --k 3 --n 1 --timeout 1800 --tasks trend-01-admissions-admitted-student-enrollment-rate trend-02-admissions-applicant-admission-rate trend-03-admissions-applications-received
+  001  trend-01-admissions-admitted-student-enrollmen    0.000  answered
+  002  trend-01-admissions-admitted-student-enrollmen    0.000  answered
+  003  trend-01-admissions-admitted-student-enrollmen    1.000  answered
+  004  trend-02-admissions-applicant-admission-rate      0.545  answered
+  005  trend-02-admissions-applicant-admission-rate      0.545  answered
+  006  trend-02-admissions-applicant-admission-rate      0.000  answered
+  007  trend-03-admissions-applications-received         0.000  no_answer_file
+  008  trend-03-admissions-applications-received         0.000  answered

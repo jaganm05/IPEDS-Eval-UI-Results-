@@ -1,0 +1,122 @@
+{
+  "answer_sha256": "dbf39f347585ba8874d12f95de304191fd72d30cbd16f95e4e64e5f6a18c8f02",
+  "arm": "noskill",
+  "cost_usd": 0.593405,
+  "grade": {
+    "contract_clean": true,
+    "fraction_correct": 0.0,
+    "missing": [],
+    "passed": false,
+    "reward": 0.0,
+    "rows_correct": 0,
+    "rows_expected": 11,
+    "rows_submitted": 11,
+    "status": "graded",
+    "unexpected": {},
+    "wrong": {
+      "2014": {
+        "actual": [
+          "56.2"
+        ],
+        "expected": [
+          "56"
+        ]
+      },
+      "2015": {
+        "actual": [
+          "55.9"
+        ],
+        "expected": [
+          "55.8"
+        ]
+      },
+      "2016": {
+        "actual": [
+          "56"
+        ],
+        "expected": [
+          "55.8"
+        ]
+      },
+      "2017": {
+        "actual": [
+          "56.5"
+        ],
+        "expected": [
+          "56.3"
+        ]
+      },
+      "2018": {
+        "actual": [
+          "55.9"
+        ],
+        "expected": [
+          "55.8"
+        ]
+      },
+      "2019": {
+        "actual": [
+          "56.9"
+        ],
+        "expected": [
+          "56.8"
+        ]
+      },
+      "2020": {
+        "actual": [
+          "60.9"
+        ],
+        "expected": [
+          "60.7"
+        ]
+      },
+      "2021": {
+        "actual": [
+          "60.4"
+        ],
+        "expected": [
+          "60.2"
+        ]
+      },
+      "2022": {
+        "actual": [
+          "58.7"
+        ],
+        "expected": [
+          "58.6"
+        ]
+      },
+      "2023": {
+        "actual": [
+          "58.5"
+        ],
+        "expected": [
+          "58.4"
+        ]
+      },
+      "2024": {
+        "actual": [
+          "59.1"
+        ],
+        "expected": [
+          "59"
+        ]
+      }
+    }
+  },
+  "grader": "93aff0220751",
+  "harness": "70e55ddd6002",
+  "measured": true,
+  "model": "claude-haiku-4-5",
+  "note": "",
+  "passed": false,
+  "reward": 0.0,
+  "seconds": 163.7,
+  "server": "54148a3ac41cdaddd30d8dbc764754e098ca4b8a7f5b481c4c462306bc5a9ae0",
+  "skill": "",
+  "stop": "answered",
+  "task": "trend-02-admissions-applicant-admission-rate",
+  "trial": "006",
+  "turns": 27,
+  "why": "the agent finished and wrote an answer file"
+}

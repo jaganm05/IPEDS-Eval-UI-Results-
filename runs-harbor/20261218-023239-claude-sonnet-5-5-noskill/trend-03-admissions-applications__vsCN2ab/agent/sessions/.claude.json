@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "us-edu-mcp": {
+      "type": "http",
+      "url": "<US_EDU_MCP_URL>"
+    }
+  },
+  "firstStartTime": "2026-12-18T03:08:02.432Z",
+  "machineID": "37897dde3135bfe06e93e0c85bf811e3befc5b1da1fbdf32200b610d67bd9ee2",
+  "opusProMigrationComplete": true,
+  "sonnet1m45MigrationComplete": true,
+  "seenNotifications": {},
+  "hasResetAutoModeOptInForDefaultOffer": true,
+  "migrationVersion": 13,
+  "userID": "a5a138b91e648d9be4ef4892c1e7f0420c4740c3dece8749b75e562cb395357e",
+  "cachedExtraUsageDisabledReason": "org_level_disabled"
+}

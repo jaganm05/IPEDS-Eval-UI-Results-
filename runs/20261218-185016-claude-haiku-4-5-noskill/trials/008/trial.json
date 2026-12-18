@@ -1,0 +1,122 @@
+{
+  "answer_sha256": "159eb07f823b1b88c0664ec0df7b76e4dc9bee5672da0be397295c20f4605cc7",
+  "arm": "noskill",
+  "cost_usd": 1.015008,
+  "grade": {
+    "contract_clean": true,
+    "fraction_correct": 0.0,
+    "missing": [],
+    "passed": false,
+    "reward": 0.0,
+    "rows_correct": 0,
+    "rows_expected": 11,
+    "rows_submitted": 11,
+    "status": "graded",
+    "unexpected": {},
+    "wrong": {
+      "2014": {
+        "actual": [
+          "2949916"
+        ],
+        "expected": [
+          "9598759"
+        ]
+      },
+      "2015": {
+        "actual": [
+          "3029803"
+        ],
+        "expected": [
+          "9967334"
+        ]
+      },
+      "2016": {
+        "actual": [
+          "3062584"
+        ],
+        "expected": [
+          "10435175"
+        ]
+      },
+      "2017": {
+        "actual": [
+          "3146900"
+        ],
+        "expected": [
+          "10699890"
+        ]
+      },
+      "2018": {
+        "actual": [
+          "3300788"
+        ],
+        "expected": [
+          "11278642"
+        ]
+      },
+      "2019": {
+        "actual": [
+          "3516898"
+        ],
+        "expected": [
+          "11536437"
+        ]
+      },
+      "2020": {
+        "actual": [
+          "3015639"
+        ],
+        "expected": [
+          "11540532"
+        ]
+      },
+      "2021": {
+        "actual": [
+          "3214801"
+        ],
+        "expected": [
+          "12172982"
+        ]
+      },
+      "2022": {
+        "actual": [
+          "3356857"
+        ],
+        "expected": [
+          "13091728"
+        ]
+      },
+      "2023": {
+        "actual": [
+          "3479933"
+        ],
+        "expected": [
+          "13901237"
+        ]
+      },
+      "2024": {
+        "actual": [
+          "3561394"
+        ],
+        "expected": [
+          "14751867"
+        ]
+      }
+    }
+  },
+  "grader": "93aff0220751",
+  "harness": "70e55ddd6002",
+  "measured": true,
+  "model": "claude-haiku-4-5",
+  "note": "",
+  "passed": false,
+  "reward": 0.0,
+  "seconds": 175.1,
+  "server": "54148a3ac41cdaddd30d8dbc764754e098ca4b8a7f5b481c4c462306bc5a9ae0",
+  "skill": "",
+  "stop": "answered",
+  "task": "trend-03-admissions-applications-received",
+  "trial": "008",
+  "turns": 54,
+  "why": "the agent finished and wrote an answer file"
+}

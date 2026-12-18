@@ -1,0 +1,74 @@
+{
+  "answer_sha256": "c9db9aa5d4bca3dfcbd4790b02199302a219fe74b929353d70461102b7084148",
+  "arm": "noskill",
+  "cost_usd": 0.971454,
+  "grade": {
+    "contract_clean": true,
+    "fraction_correct": 0.5455,
+    "missing": [],
+    "passed": false,
+    "reward": 0.5455,
+    "rows_correct": 6,
+    "rows_expected": 11,
+    "rows_submitted": 11,
+    "status": "graded",
+    "unexpected": {},
+    "wrong": {
+      "2015": {
+        "actual": [
+          "55.6"
+        ],
+        "expected": [
+          "55.8"
+        ]
+      },
+      "2016": {
+        "actual": [
+          "55.7"
+        ],
+        "expected": [
+          "55.8"
+        ]
+      },
+      "2018": {
+        "actual": [
+          "55.7"
+        ],
+        "expected": [
+          "55.8"
+        ]
+      },
+      "2021": {
+        "actual": [
+          "60.1"
+        ],
+        "expected": [
+          "60.2"
+        ]
+      },
+      "2022": {
+        "actual": [
+          "58.4"
+        ],
+        "expected": [
+          "58.6"
+        ]
+      }
+    }
+  },
+  "grader": "93aff0220751",
+  "harness": "70e55ddd6002",
+  "measured": true,
+  "model": "claude-haiku-4-5",
+  "note": "",
+  "passed": false,
+  "reward": 0.5455,
+  "seconds": 316.3,
+  "server": "54148a3ac41cdaddd30d8dbc764754e098ca4b8a7f5b481c4c462306bc5a9ae0",
+  "skill": "",
+  "stop": "answered",
+  "task": "trend-02-admissions-applicant-admission-rate",
+  "trial": "005",
+  "turns": 32,
+  "why": "the agent finished and wrote an answer file"
+}

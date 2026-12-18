@@ -2,7 +2,6 @@
 .env
 
 # Run output.
-runs/
 
 # Python.
 .venv/
@@ -15,7 +14,6 @@ __pycache__/
 .DS_Store
 
 # Pipeline UI job logs.
-pipeline-ui/jobs/
 
 # Harbor run output and generated secrets (MCP URL).
 pipeline-ui/.secrets/
