@@ -15,5 +15,3 @@ __pycache__/
 
 # Pipeline UI job logs.
 
-# Harbor run output and generated secrets (MCP URL).
-pipeline-ui/.secrets/

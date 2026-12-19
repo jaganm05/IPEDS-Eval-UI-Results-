@@ -1,4 +1,4 @@
-"""Local web UI for the IPEDS benchmark: tbench and Harbor runners.
+"""Local web UI for the IPEDS benchmark (tbench runner).
 
     python pipeline-ui/server.py            # then open http://127.0.0.1:8765
 
@@ -6,14 +6,9 @@ Standard library only. It never reimplements a harness:
 
 - tbench runs are the real `uv run --project tbench-harness-claude tbench run ...`
   command, started from the repo root exactly as README.md says. Output: runs/.
-- Harbor runs are `harbor run -p ipeds-tbench/tasks -a claude-code ...` on the
-  same task folders, configured to match tbench (same Claude Code version,
-  same denied tools, same data server, model pinned for subagents). Output:
-  runs-harbor/.
 
-Both are read into one record shape (the tbench ledger's), so Results, Live,
-export and compare treat them alike. A trial the harness interrupted (timeout,
-rate limit, error) has reward None - never zero - in both.
+A trial the harness interrupted (timeout, rate limit, error) has reward None,
+never zero, exactly as tbench rules it.
 
 Secrets: the server reports whether CLAUDE_CODE_OAUTH_TOKEN / US_EDU_MCP_URL
 are set, never their values, never serves mcp.json, and redacts the data
@@ -32,7 +27,7 @@ import sys
 import threading
 import time
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -41,17 +36,12 @@ UI_DIR = Path(__file__).resolve().parent
 REPO = UI_DIR.parent
 TASKS_DIR = REPO / "ipeds-tbench" / "tasks"
 RUNS_DIR = REPO / "runs"
-HARBOR_DIR = REPO / "runs-harbor"
 ENV_FILE = REPO / ".env"
 JOBS_DIR = UI_DIR / "jobs"
-SECRETS_DIR = UI_DIR / ".secrets"
 IMAGE = "tbench-claude:2.1.237"
-CLAUDE_CODE_VERSION = "2.1.237"          # what the tbench image pins
-DENIED_TOOLS = "Bash,WebFetch,WebSearch,NotebookEdit"   # what tbench denies
 HARNESS = "tbench-harness-claude"
 SECRETS = ("CLAUDE_CODE_OAUTH_TOKEN", "US_EDU_MCP_URL")
 IS_WINDOWS = os.name == "nt"
-HARBOR_PREFIX = "harbor."                # run ids of Harbor jobs
 
 MODELS = [
     {"id": "claude-haiku-4-5", "label": "Haiku 4.5", "note": "cheap - run first"},
@@ -143,10 +133,6 @@ def find_uv() -> str | None:
     return _find("uv")
 
 
-def find_harbor() -> str | None:
-    return _find("harbor")
-
-
 def quiet(cmd: list[str], timeout: int = 20, stdin: str | None = None) -> tuple[int, str]:
     try:
         out = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, input=stdin,
@@ -157,11 +143,7 @@ def quiet(cmd: list[str], timeout: int = 20, stdin: str | None = None) -> tuple[
         return -1, str(exc)
 
 
-# The probe Harbor itself runs: can Docker's kernel switch a container from
-# public network to an allowlist mid-trial? Needs CONFIG_NFT_FIB_INET.
-_PROBE_IMAGE = "alpine:3.23.4@sha256:5b10f432ef3da1b8d4c7eb6c487f2f5a8f096bc91145e68878dd4a5019afde11"
-_PROBE = "zcat /proc/config.gz 2>/dev/null | grep -qE '^CONFIG_NFT_FIB_INET=[ym]'"
-_status_cache: dict[str, object] = {"at": 0.0, "value": None, "egress": None}
+_status_cache: dict[str, object] = {"at": 0.0, "value": None}
 
 
 def docker_ok(cmd: list[str], timeout: int = 20) -> bool:
@@ -193,14 +175,9 @@ def status(force: bool = False) -> dict[str, object]:
         engine = docker_ok([docker, "info", "--format", "{{.ServerVersion}}"])
         if engine:
             image_ok = docker_ok([docker, "image", "inspect", IMAGE])
-            if _status_cache["egress"] is None or force:
-                _status_cache["egress"] = docker_ok([docker, "run", "--rm", _PROBE_IMAGE, "sh", "-c", _PROBE],
-                                                    timeout=90)
     value = {
         "repo": str(REPO),
         "uv": bool(find_uv()),
-        "harbor": bool(find_harbor()),
-        "harbor_network": bool(_status_cache["egress"]),
         "docker": bool(docker),
         "docker_running": engine,
         "image": image_ok,
@@ -209,7 +186,6 @@ def status(force: bool = False) -> dict[str, object]:
         "secrets": {name: bool(secret(name)) for name in SECRETS},
         "install_uv": ('powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"'
                        if IS_WINDOWS else "curl -LsSf https://astral.sh/uv/install.sh | sh"),
-        "install_harbor": "uv tool install harbor",
     }
     _status_cache.update(at=time.time(), value=value)
     return value
@@ -247,19 +223,13 @@ def task_count() -> int:
 # ------------------------------------------------------------- run resolution
 
 def resolve_run(run_id: str) -> tuple[str, Path]:
-    """('tbench', runs/<id>) or ('harbor', runs-harbor/<id minus prefix>)."""
+    """('tbench', runs/<id>)."""
     if not SAFE_NAME.match(run_id):
         raise ValueError(f"bad run id: {run_id!r}")
-    if run_id.startswith(HARBOR_PREFIX):
-        kind, base, name = "harbor", HARBOR_DIR, run_id[len(HARBOR_PREFIX):]
-    else:
-        kind, base, name = "tbench", RUNS_DIR, run_id
-    if not name or not SAFE_NAME.match(name):
-        raise ValueError(f"bad run id: {run_id!r}")
-    path = (base / name).resolve()
-    if path.parent != base.resolve() or not path.is_dir():
+    path = (RUNS_DIR / run_id).resolve()
+    if path.parent != RUNS_DIR.resolve() or not path.is_dir():
         raise FileNotFoundError(run_id)
-    return kind, path
+    return "tbench", path
 
 
 def _json(path: Path) -> dict:
@@ -267,16 +237,6 @@ def _json(path: Path) -> dict:
         return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         return {}
-
-
-def _ts(value: str | None) -> float | None:
-    if not value:
-        return None
-    try:
-        dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
-        return (dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)).timestamp()
-    except ValueError:
-        return None
 
 
 # ---------------------------------------------------------------- tbench runs
@@ -336,16 +296,6 @@ def tbench_trial_files(run_dir: Path, trial: str) -> dict[str, object]:
             "prompt": tdir / "prompt.txt", "stderr": tdir / "stderr.txt", "stream": tdir / "stream.jsonl"}
 
 
-# ---------------------------------------------------------------- harbor runs
-
-def _harbor_trial_dirs(job: Path) -> list[Path]:
-    dirs = [d for d in job.iterdir() if d.is_dir() and (d / "config.json").is_file()]
-
-    def started(d: Path) -> float:
-        return _ts(_json(d / "result.json").get("started_at")) or d.stat().st_ctime
-    return sorted(dirs, key=started)
-
-
 def _stream_result(stream: Path) -> dict[str, object] | None:
     if not stream.is_file():
         return None
@@ -359,119 +309,188 @@ def _stream_result(stream: Path) -> dict[str, object] | None:
     return result
 
 
-def harbor_record(index: int, d: Path) -> dict[str, object] | None:
-    """One finished Harbor trial in tbench's ledger shape; None while in flight."""
-    res = _json(d / "result.json")
-    if not res.get("finished_at"):
-        return None
-    cfg = _json(d / "config.json")
-    task = Path(str((cfg.get("task") or {}).get("path", "?")).replace("\\", "/")).name
-    grade = _json(d / "verifier" / "grade.json")
-    exc = res.get("exception_info") or {}
-    stream_end = _stream_result(d / "agent" / "claude-code.txt") or {}
-    end_text = str(stream_end.get("result") or "")
-    reward = ((res.get("verifier_result") or {}).get("rewards") or {}).get("reward")
-    note = ""
-    # Interrupted trials have no score, exactly as tbench rules it.
-    if exc:
-        kind = str(exc.get("exception_type", ""))
-        stop = "timeout" if "Timeout" in kind else "harness_error"
-        note = f"{kind}: {str(exc.get('exception_message', ''))[:300]}"
-        reward = None
-    elif RATE_LIMIT.search(end_text) and stream_end.get("is_error", True):
-        stop, reward = "rate_limited", None
-    elif stream_end.get("subtype") == "error_max_turns":
-        stop, reward = "max_turns", None
-    elif stream_end.get("is_error") and stream_end.get("subtype") not in (None, "success"):
-        stop, reward = "api_error", None
-    elif reward is None:
-        stop, note = "harness_error", "the verifier recorded no reward"
-    elif grade.get("status") == "no_answer_file":
-        stop = "no_answer_file"
-    else:
-        stop = "answered"
-    agent = res.get("agent_result") or {}
-    ex = res.get("agent_execution") or {}
-    seconds = (_ts(ex.get("finished_at")) or 0) - (_ts(ex.get("started_at")) or 0)
-    return {
-        "trial": f"{index:03d}", "id": d.name, "task": task,
-        "arm": "noskill" if not (cfg.get("agent") or {}).get("skills") else "skill",
-        "reward": None if reward is None else float(reward),
-        "passed": bool(grade.get("passed")) and reward is not None,
-        "measured": reward is not None, "stop": stop,
-        "model": ((res.get("agent_info") or {}).get("model_info") or {}).get("name"),
-        "turns": stream_end.get("num_turns") or 0,
-        "cost_usd": round(float(agent.get("cost_usd") or stream_end.get("total_cost_usd") or 0), 6),
-        "seconds": round(max(seconds, 0), 1), "note": note,
-    }
-
-
-def harbor_records(job: Path) -> list[dict[str, object]]:
-    out = []
-    for i, d in enumerate(_harbor_trial_dirs(job), 1):
-        rec = harbor_record(i, d)
-        if rec:
-            out.append(rec)
-    return out
-
-
-def harbor_meta(job: Path) -> dict[str, object]:
-    cfg = _json(job / "config.json")
-    res = _json(job / "result.json")
-    agents = cfg.get("agents") or [{}]
-    model = str(agents[0].get("model_name") or "").removeprefix("anthropic/")
-    ui = _json(job / "ui-run.json")   # what this UI asked for, when it started the job
-    return {"model": model or ui.get("model"), "arm": ui.get("arm") or ("skill" if agents[0].get("skills") else "noskill"),
-            "k": cfg.get("n_samples") or ui.get("k"), "n": cfg.get("n_concurrent_trials") or ui.get("n"),
-            "expected": res.get("n_total_trials") or ui.get("expected"),
-            "started_at": (res.get("started_at") or "")[:19] or job.name[:15],
-            "finished": bool(res.get("finished_at"))}
-
-
-def harbor_in_flight(job: Path) -> list[dict[str, object]]:
-    out = []
-    for i, d in enumerate(_harbor_trial_dirs(job), 1):
-        res = _json(d / "result.json")
-        if res.get("finished_at"):
-            continue
-        cfg = _json(d / "config.json")
-        task = Path(str((cfg.get("task") or {}).get("path", "?")).replace("\\", "/")).name
-        phase = "setting up container"
-        if (res.get("agent_execution") or {}).get("started_at"):
-            phase = "agent running"
-        if (res.get("verifier") or {}).get("started_at"):
-            phase = "grading"
-        out.append({"trial": d.name, "label": f"{i:03d}", "task": task, "phase": phase,
-                    "stream": d / "agent" / "claude-code.txt",
-                    "started": _ts(res.get("started_at")) or d.stat().st_ctime})
-    return out
-
-
-def harbor_trial_files(job: Path, trial: str) -> dict[str, object]:
-    d = job / trial
-    if not SAFE_NAME.match(trial) or not d.is_dir():
-        # also accept the 001-style label
-        dirs = _harbor_trial_dirs(job)
-        if trial.isdigit() and 0 < int(trial) <= len(dirs):
-            d = dirs[int(trial) - 1]
-        else:
-            raise FileNotFoundError(trial)
-    idx = _harbor_trial_dirs(job).index(d) + 1
-    rec = harbor_record(idx, d) or {"trial": f"{idx:03d}", "stop": "running"}
-    rec = {**rec, "why": WHY.get(str(rec.get("stop")), ""), "grade": _json(d / "verifier" / "grade.json")}
-    task_dir = TASKS_DIR / str(rec.get("task", ""))
-    return {"trial": rec, "answer": d / "artifacts" / "logs" / "artifacts" / "answer.jsonl",
-            "prompt": task_dir / "instruction.md", "stderr": d / "trial.log",
-            "stream": d / "agent" / "claude-code.txt"}
-
-
 # ------------------------------------------------------------- shared readers
+
+_usage_cache: dict[str, tuple[tuple[float, int], dict[str, object]]] = {}
+
+
+def stream_usage(stream: Path) -> dict[str, object]:
+    """Tokens and cost for one trial, from Claude Code's stream-json transcript.
+
+    Claude Code writes one "result" line per agent turn; total_cost_usd and modelUsage
+    in each are running totals for the whole session, so the last one is the trial total.
+    (Adding them up, as tbench's cost_usd does, double-counts multi-turn trials.)
+    """
+    if not stream.is_file():
+        return {}
+    st = stream.stat()
+    key, sig = str(stream), (st.st_mtime, st.st_size)
+    hit = _usage_cache.get(key)
+    if hit and hit[0] == sig:
+        return hit[1]
+    end = _stream_result(stream) or {}
+    mu = end.get("modelUsage") or {}
+    if mu:
+        tin = sum(int(v.get("inputTokens") or 0) for v in mu.values())
+        tout = sum(int(v.get("outputTokens") or 0) for v in mu.values())
+        cread = sum(int(v.get("cacheReadInputTokens") or 0) for v in mu.values())
+        cwrite = sum(int(v.get("cacheCreationInputTokens") or 0) for v in mu.values())
+    else:
+        u = end.get("usage") or {}
+        tin, tout = int(u.get("input_tokens") or 0), int(u.get("output_tokens") or 0)
+        cread, cwrite = int(u.get("cache_read_input_tokens") or 0), int(u.get("cache_creation_input_tokens") or 0)
+    out: dict[str, object] = {}
+    if end:
+        out = {"input": tin, "output": tout, "cache_read": cread, "cache_write": cwrite,
+               "total": tin + tout + cread + cwrite,
+               "cost": round(float(end.get("total_cost_usd") or 0), 6)}
+    _usage_cache[key] = (sig, out)
+    return out
+
+
+_diag_cache: dict[str, tuple[tuple[float, int], dict[str, object]]] = {}
+
+
+def _ctx(u: dict[str, object]) -> int:
+    return int(u.get("input_tokens") or 0) + int(u.get("cache_read_input_tokens") or 0) + int(u.get("cache_creation_input_tokens") or 0)
+
+
+def token_diagnosis(stream: Path) -> dict[str, object]:
+    """Where a trial's tokens went, read from its stream-json transcript (no API calls).
+
+    Billed input on every API call is the whole context so far, so tokens grow with
+    context size x number of calls. The usual leaks: big tool results kept in context,
+    the same call repeated, errors retried, and helper subagents doing duplicate work.
+    """
+    if not stream.is_file():
+        return {}
+    st = stream.stat()
+    key, sig = str(stream), (st.st_mtime, st.st_size)
+    hit = _diag_cache.get(key)
+    if hit and hit[0] == sig:
+        return hit[1]
+    msgs: dict[str, dict[str, object]] = {}          # API call id -> usage + agent
+    agents: dict[str, str] = {"main": "main agent"}  # parent tool_use_id -> label
+    calls: dict[str, dict[str, object]] = {}         # tool_use_id -> call
+    results: list[dict[str, object]] = []
+    sub_reported: dict[str, int] = {}
+    for line in stream.read_text(encoding="utf-8", errors="replace").splitlines():
+        try:
+            d = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        typ = d.get("type")
+        agent = d.get("parent_tool_use_id") or "main"
+        if typ == "system" and d.get("subtype") == "task_started":
+            agents[str(d.get("tool_use_id"))] = f"subagent: {str(d.get('description') or d.get('subagent_type') or '')[:70]}"
+        elif typ == "system" and d.get("subtype") == "task_notification":
+            sub_reported[str(d.get("tool_use_id"))] = int((d.get("usage") or {}).get("total_tokens") or 0)
+        elif typ == "assistant":
+            m = d.get("message") or {}
+            u = m.get("usage") or {}
+            prev = msgs.get(str(m.get("id")))
+            out = max(int(u.get("output_tokens") or 0), int((prev or {}).get("output") or 0))
+            msgs[str(m.get("id"))] = {"agent": agent, "ctx": _ctx(u), "output": out,
+                                      "cache_read": int(u.get("cache_read_input_tokens") or 0)}
+            for c in m.get("content") or []:
+                if c.get("type") == "tool_use":
+                    calls[str(c.get("id"))] = {"name": str(c.get("name")), "agent": agent,
+                                               "sig": str(c.get("name")) + json.dumps(c.get("input"), sort_keys=True)[:2000],
+                                               "input": json.dumps(c.get("input"))[:240]}
+        elif typ == "user":
+            content = (d.get("message") or {}).get("content")
+            for c in content if isinstance(content, list) else []:
+                if c.get("type") != "tool_result":
+                    continue
+                body = c.get("content")
+                text = body if isinstance(body, str) else json.dumps(body)
+                results.append({"id": str(c.get("tool_use_id")), "chars": len(text),
+                                "error": bool(c.get("is_error")), "preview": text[:160]})
+    # per agent
+    by_agent: dict[str, dict[str, int]] = {}
+    for m in msgs.values():
+        a = by_agent.setdefault(str(m["agent"]), {"calls": 0, "tokens": 0, "output": 0, "peak_ctx": 0})
+        a["calls"] += 1
+        a["tokens"] += int(m["ctx"]) + int(m["output"])
+        a["output"] += int(m["output"])
+        a["peak_ctx"] = max(a["peak_ctx"], int(m["ctx"]))
+    for tid, n in sub_reported.items():              # subagents whose calls weren't streamed
+        by_agent.setdefault(tid, {"calls": 0, "tokens": 0, "output": 0, "peak_ctx": n})
+    tools: dict[str, dict[str, int]] = {}
+    for r in results:
+        c = calls.get(str(r["id"]), {"name": "?"})
+        t = tools.setdefault(str(c["name"]), {"calls": 0, "errors": 0, "result_tokens": 0})
+        t["calls"] += 1
+        t["errors"] += int(bool(r["error"]))
+        t["result_tokens"] += int(r["chars"]) // 4
+    sigs: dict[str, int] = {}
+    for c in calls.values():
+        sigs[str(c["sig"])] = sigs.get(str(c["sig"]), 0) + 1
+    repeats = sorted(((n, k) for k, n in sigs.items() if n > 1), reverse=True)
+    biggest = sorted(results, key=lambda r: -int(r["chars"]))[:8]
+    main_ctx = [int(m["ctx"]) for m in msgs.values() if m["agent"] == "main"]
+    end = _stream_result(stream) or {}
+    mu = end.get("modelUsage") or {}
+    billed = sum(int(v.get(k) or 0) for v in mu.values()
+                 for k in ("inputTokens", "outputTokens", "cacheReadInputTokens", "cacheCreationInputTokens"))
+    seen = sum(a["tokens"] for a in by_agent.values())
+    cache_read = sum(int(v.get("cacheReadInputTokens") or 0) for v in mu.values())
+    cache_in = cache_read + sum(int(v.get("inputTokens") or 0) + int(v.get("cacheCreationInputTokens") or 0) for v in mu.values())
+    n_err = sum(1 for r in results if r["error"])
+    out = {
+        "billed_tokens": billed, "api_calls": len(msgs), "tool_calls": len(results), "tool_errors": n_err,
+        "cache_hit": round(cache_read / cache_in, 3) if cache_in else None,
+        "agents": sorted(({"agent": agents.get(k, "subagent " + k[-6:]), **v} for k, v in by_agent.items()),
+                         key=lambda a: -a["tokens"]),
+        "unattributed": max(billed - seen, 0),
+        "context_curve": main_ctx,
+        "tools": sorted(({"tool": k.replace("mcp__us-edu-mcp__", "mcp:"), **v} for k, v in tools.items()),
+                        key=lambda t: -t["calls"]),
+        "repeats": [{"count": n, "call": redact(k[:200])} for n, k in repeats[:8]],
+        "biggest_results": [{"tool": str(calls.get(str(r["id"]), {}).get("name", "?")).replace("mcp__us-edu-mcp__", "mcp:"),
+                             "tokens": int(r["chars"]) // 4, "error": r["error"],
+                             "preview": redact(str(r["preview"]))} for r in biggest],
+    }
+    flags = []
+    subs = [a for a in out["agents"] if a["agent"] != "main agent"]  # type: ignore[union-attr]
+    sub_tok = sum(a["tokens"] for a in subs) + int(out["unattributed"])  # type: ignore[arg-type]
+    if billed and sub_tok / billed > 0.4:
+        flags.append(f"{len(subs)} helper subagent(s) used {sub_tok / billed:.0%} of tokens")
+    if main_ctx and max(main_ctx) > 100_000:
+        flags.append(f"context peaked at {max(main_ctx):,} tokens")
+    if len(results) and n_err / len(results) > 0.2:
+        flags.append(f"{n_err} of {len(results)} tool calls errored (retries re-send the whole context)")
+    if repeats and repeats[0][0] >= 3:
+        flags.append(f"the same tool call repeated {repeats[0][0]}x")
+    if biggest and int(biggest[0]["chars"]) // 4 > 10_000:
+        flags.append(f"one tool result was ~{int(biggest[0]['chars']) // 4:,} tokens and stayed in context")
+    if len(msgs) > 60:
+        flags.append(f"{len(msgs)} API calls (each re-reads the context)")
+    out["flags"] = flags
+    _diag_cache[key] = (sig, out)
+    return out
+
+
+def record_stream(kind: str, path: Path, r: dict[str, object]) -> Path:
+    return path / "trials" / str(r["trial"]) / "stream.jsonl"
+
+
+def with_usage(kind: str, path: Path, records: list[dict[str, object]]) -> list[dict[str, object]]:
+    """Adds tokens and a corrected cost to each record. Keeps the runner's own cost as cost_recorded."""
+    out = []
+    for r in records:
+        u = stream_usage(record_stream(kind, path, r))
+        r = {**r, "tokens": u or None, "cost_recorded": r.get("cost_usd"),
+             "flags": (token_diagnosis(record_stream(kind, path, r)) or {}).get("flags", [])}
+        if u:
+            r["cost_usd"] = u["cost"]
+        out.append(r)
+    return out
+
 
 def load(run_id: str) -> tuple[str, Path, dict[str, object], list[dict[str, object]]]:
     kind, path = resolve_run(run_id)
-    if kind == "tbench":
-        return kind, path, tbench_meta(path), read_ledger(path)
-    return kind, path, harbor_meta(path), harbor_records(path)
+    return kind, path, tbench_meta(path), with_usage(kind, path, read_ledger(path))
 
 
 def _recently_active(streams: list[Path], window: int = 120) -> bool:
@@ -486,10 +505,10 @@ def summarize(run_id: str) -> dict[str, object]:
     for r in records:
         if r.get("reward") is None:
             stops[str(r.get("stop"))] = stops.get(str(r.get("stop")), 0) + 1
-    in_flight = tbench_in_flight(path) if kind == "tbench" else harbor_in_flight(path)
-    finished = (path / "report.md").is_file() if kind == "tbench" else bool(meta.get("finished"))
+    in_flight = tbench_in_flight(path)
+    finished = (path / "report.md").is_file()
     running = any(run_id in j.run_dirs and j.state == "running" for j in JOBS.values()) or (
-        not finished and (bool(in_flight) and (kind == "harbor" or _recently_active([t["stream"] for t in in_flight]))))
+        not finished and bool(in_flight) and _recently_active([t["stream"] for t in in_flight]))
     return {
         "name": run_id, "dir": path.name, "runner": kind,
         "model": meta.get("model") or (records[0].get("model") if records else None),
@@ -500,19 +519,27 @@ def summarize(run_id: str) -> dict[str, object]:
         "solved": sum(1 for r in measured if r.get("passed")),
         "unmeasured": stops,
         "cost": round(sum(float(r.get("cost_usd") or 0) for r in records), 2),
+        "cost_recorded": round(sum(float(r.get("cost_recorded") or 0) for r in records), 2),
+        "seconds": round(sum(float(r.get("seconds") or 0) for r in records), 1),
+        "tokens": _sum_tokens(records),
         "has_report": (path / "report.md").is_file(),
         "running": running,
     }
 
 
+def _sum_tokens(records: list[dict[str, object]]) -> dict[str, int]:
+    tot = {"input": 0, "output": 0, "cache_read": 0, "cache_write": 0, "total": 0}
+    for r in records:
+        for k in tot:
+            tot[k] += int((r.get("tokens") or {}).get(k) or 0)
+    return tot
+
+
 def list_runs() -> list[dict[str, object]]:
-    ids = []
-    for base, prefix in ((RUNS_DIR, ""), (HARBOR_DIR, HARBOR_PREFIX)):
-        if base.is_dir():
-            ids += [(p.name, prefix + p.name) for p in base.iterdir() if p.is_dir() and SAFE_NAME.match(p.name)]
-    ids.sort(reverse=True)    # both are named <UTC date>-<time>-<model>-<arm>
+    ids = sorted((p.name for p in RUNS_DIR.iterdir() if p.is_dir() and SAFE_NAME.match(p.name)),
+                 reverse=True) if RUNS_DIR.is_dir() else []    # named <UTC date>-<time>-<model>-<arm>
     out = []
-    for _, run_id in ids:
+    for run_id in ids:
         try:
             out.append(summarize(run_id))
         except (FileNotFoundError, ValueError):
@@ -565,7 +592,7 @@ def failure_detail(trial: dict[str, object]) -> dict[str, object]:
 
 def trial_files(run_id: str, trial: str) -> dict[str, object]:
     kind, path = resolve_run(run_id)
-    return tbench_trial_files(path, trial) if kind == "tbench" else harbor_trial_files(path, trial)
+    return tbench_trial_files(path, trial)
 
 
 def read_notes(path: Path) -> dict[str, str]:
@@ -590,16 +617,25 @@ def run_detail(run_id: str) -> dict[str, object]:
             trials.append({
                 "trial": r["trial"], "ref": ref, "reward": r.get("reward"), "passed": r.get("passed"),
                 "stop": r.get("stop"), "turns": r.get("turns"), "seconds": r.get("seconds"),
-                "cost": r.get("cost_usd"), "model": r.get("model"),
+                "cost": r.get("cost_usd"), "model": r.get("model"), "tokens": r.get("tokens"), "flags": r.get("flags") or [],
                 "hint": failure_hint(full or r) if needs else "",
                 "detail": failure_detail(full or r) if needs else None,
             })
         tasks.append({"task": task, "mean": mean, "measured": len(good),
                       "unmeasured": len(rows) - len(good), "trials": trials,
+                      "seconds": round(sum(float(r.get("seconds") or 0) for r in rows), 1),
+                      "tokens": _sum_tokens(rows),
+                      "cost": round(sum(float(r.get("cost_usd") or 0) for r in rows), 4),
                       "note": notes.get(task, "")})
+    totals = sorted(int((x.get("tokens") or {}).get("total") or 0) for t in tasks for x in t["trials"] if x.get("tokens"))
+    median = totals[len(totals) // 2] if totals else 0
+    for t in tasks:
+        for x in t["trials"]:
+            tok = int((x.get("tokens") or {}).get("total") or 0)
+            x["outlier"] = bool(median and tok > 2 * median)
     report = (path / "report.md").read_text(encoding="utf-8", errors="replace") \
         if (path / "report.md").is_file() else ""
-    return {"summary": summarize(run_id), "tasks": tasks, "report": report}
+    return {"summary": summarize(run_id), "tasks": tasks, "report": report, "median_tokens": median}
 
 
 def _text(path: Path, limit: int = 200_000) -> str:
@@ -608,12 +644,17 @@ def _text(path: Path, limit: int = 200_000) -> str:
 
 def trial_detail(run_id: str, trial: str) -> dict[str, object]:
     f = trial_files(run_id, trial)
+    u = stream_usage(f["stream"])               # type: ignore[arg-type]
+    t = {**f["trial"], "tokens": u or None, "cost_recorded": f["trial"].get("cost_usd")}  # type: ignore[dict-item]
+    if u:
+        t["cost_usd"] = u["cost"]
     return {
-        "trial": json.loads(redact(json.dumps(f["trial"]))),
+        "trial": json.loads(redact(json.dumps(t))),
         "answer": _text(f["answer"]),            # type: ignore[arg-type]
         "prompt": _text(f["prompt"]),            # type: ignore[arg-type]
         "stderr": _text(f["stderr"], 20_000),    # type: ignore[arg-type]
         "timeline": timeline(f["stream"]),       # type: ignore[arg-type]
+        "diagnosis": token_diagnosis(f["stream"]),  # type: ignore[arg-type]
     }
 
 
@@ -622,7 +663,7 @@ def live(run_id: str) -> dict[str, object]:
     kind, path, _, records = load(run_id)
     now = time.time()
     in_flight = []
-    for t in (tbench_in_flight(path) if kind == "tbench" else harbor_in_flight(path)):
+    for t in tbench_in_flight(path):
         stream: Path = t["stream"]  # type: ignore[assignment]
         events = timeline(stream)
         in_flight.append({
@@ -678,6 +719,11 @@ def timeline(stream: Path) -> list[dict[str, str]]:
     return events
 
 
+def _dur(seconds: object) -> str:
+    s = int(float(seconds or 0))
+    return f"{s // 3600}h {s % 3600 // 60}m" if s >= 3600 else f"{s // 60}m {s % 60}s"
+
+
 def failures_markdown(run_ids: list[str]) -> str:
     """Part 1 deliverable: mean reward + one line per task below 1.0, per run."""
     out = ["# IPEDS tbench baseline - failure notes", ""]
@@ -685,20 +731,23 @@ def failures_markdown(run_ids: list[str]) -> str:
         d = run_detail(run_id)
         s = d["summary"]
         mean = f"{s['mean']:.4f}" if s["mean"] is not None else "-"
-        out += [f"## {s['model']} ({s['arm']}, {s['runner']})", "",
-                f"- Run: `{s['dir']}` ({'runs-harbor/' if s['runner'] == 'harbor' else 'runs/'})",
+        out += [f"## {s['model']} ({s['arm']})", "",
+                f"- Run: `runs/{s['dir']}`",
                 f"- Mean reward: **{mean}** over {s['measured']} measured trials "
                 f"({s['done']} recorded, solved {s['solved']}/{s['measured']})",
                 f"- Not measured: {sum(s['unmeasured'].values())}"
                 + (f" ({', '.join(f'{k}: {v}' for k, v in s['unmeasured'].items())})" if s["unmeasured"] else ""),
-                "", "| Task | Mean | Scores | What went wrong |", "|---|---|---|---|"]
+                f"- Agent time: {_dur(s['seconds'])} total; tokens: {s['tokens']['total']:,} "
+                f"({s['tokens']['input']:,} input, {s['tokens']['output']:,} output, "
+                f"{s['tokens']['cache_read']:,} cache read, {s['tokens']['cache_write']:,} cache write); cost ${s['cost']:.2f}",
+                "", "| Task | Mean | Scores | Time | Tokens | What went wrong |", "|---|---|---|---|---|---|"]
         for t in d["tasks"]:
             if t["mean"] is not None and t["mean"] >= 1 and not t["unmeasured"]:
                 continue
             scores = " ".join("-" if x["reward"] is None else f"{x['reward']:.2f}" for x in t["trials"])
             note = t["note"] or "; ".join(sorted({x["hint"] for x in t["trials"] if x["hint"]}))
             mean_t = "-" if t["mean"] is None else f"{t['mean']:.3f}"
-            out.append(f"| {t['task']} | {mean_t} | {scores} | {note.replace('|', '/')} |")
+            out.append(f"| {t['task']} | {mean_t} | {scores} | {_dur(t['seconds'])} | {t['tokens']['total']:,} | {note.replace('|', '/')} |")
         out.append("")
     return "\n".join(out)
 
@@ -773,9 +822,7 @@ def run_step(job: Job, step: dict[str, object]) -> int:
                         return
             time.sleep(1)
 
-    if step.get("run_dir"):
-        job.run_dirs.append(str(step["run_dir"]))   # Harbor: named up front
-    elif model:
+    if model:
         threading.Thread(target=watch_runs, daemon=True).start()
     assert proc.stdout is not None
     for line in proc.stdout:
@@ -827,20 +874,6 @@ def _stop_containers(job: Job) -> None:
             job.log("\nanother tbench job is running, so tbench trial containers were left alone\n")
         else:
             ids += quiet([docker, "ps", "-q", "--filter", f"ancestor={IMAGE}"])[1].split()
-    # Harbor names each trial's compose project "<trial folder>__env" (lowercased),
-    # and its verifier's after the same folder.
-    trial_names = set()
-    for s in job.steps:
-        if s.get("runner") == "harbor" and s.get("run_dir"):
-            job_dir = HARBOR_DIR / str(s["run_dir"])[len(HARBOR_PREFIX):]
-            if job_dir.is_dir():
-                trial_names |= {d.name.lower() for d in job_dir.iterdir() if d.is_dir()}
-    if trial_names:
-        code, out = quiet([docker, "ps", "--format", '{{.ID}} {{.Label "com.docker.compose.project"}}'])
-        for line in out.splitlines():
-            cid, _, project = line.partition(" ")
-            if any(project.startswith(t) for t in trial_names):
-                ids.append(cid)
     if ids:
         job.log(f"\nstopping {len(ids)} trial container(s)\n")
         quiet([docker, "stop", "-t", "5", *ids], timeout=180)
@@ -870,64 +903,10 @@ def uv_argv(*args: str) -> list[str]:
     return [uv, "run", "--project", HARNESS, "tbench", *args]
 
 
-def harbor_mcp_config() -> tuple[Path, str]:
-    """The one data server, as a Claude-style MCP file. Gitignored: it holds the URL."""
-    url = secret("US_EDU_MCP_URL").strip()
-    SECRETS_DIR.mkdir(exist_ok=True)
-    path = SECRETS_DIR / "harbor-mcp.json"
-    path.write_text(json.dumps({"mcpServers": {"us-edu-mcp": {"type": "http", "url": url}}}, indent=2),
-                    encoding="utf-8")
-    return path, urlparse(url).hostname or ""
-
-
-def harbor_step(model: str, task_args: list[str], opts: dict[str, object]) -> dict[str, object]:
-    harbor = find_harbor()
-    if not harbor:
-        raise RuntimeError("Harbor is not installed (see the setup panel)")
-    mcp, host = harbor_mcp_config()
-    arm = Path(str(opts["skill"])).name if opts["skill"] else "noskill"
-    name = f"{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')}-{model}-{arm}"
-    while (HARBOR_DIR / name).exists():
-        time.sleep(1)
-        name = f"{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')}-{model}-{arm}"
-    argv = [harbor, "run", "-p", "ipeds-tbench/tasks", "-a", "claude-code", "-m", f"anthropic/{model}",
-            "-k", str(opts["k"]), "-n", str(opts["n"]), "-o", "runs-harbor", "--job-name", name,
-            "--env-file", ".env", "--mcp-config", str(mcp.relative_to(REPO)),
-            # Explicit hosts replace Harbor's automatic inference host, so name both.
-            "--allow-agent-host", "api.anthropic.com", "--allow-agent-host", host,
-            "--ak", f"version={CLAUDE_CODE_VERSION}", "--ak", f"disallowed_tools={DENIED_TOOLS}",
-            "--ak", "disable_web_search=true",
-            "--ae", "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1",
-            *[x for alias in ("ANTHROPIC_DEFAULT_SONNET_MODEL", "ANTHROPIC_DEFAULT_OPUS_MODEL",
-                              "ANTHROPIC_DEFAULT_HAIKU_MODEL", "CLAUDE_CODE_SUBAGENT_MODEL")
-              for x in ("--ae", f"{alias}={model}")],
-            "--agent-timeout-multiplier", f"{int(opts['timeout']) / 1800:g}",
-            # Claude Code is downloaded into every trial container (~200 MB);
-            # a slow evening can outlast the default setup limit. Setup time is
-            # not agent time, so this does not change what is measured.
-            "--agent-setup-timeout-multiplier", "2",
-            "-y", "-q"]
-    if opts["skill"]:
-        argv += ["--skill", str(opts["skill"])]
-    if task_args != ["all"]:
-        for t in task_args:
-            argv += ["-i", t]
-    n_tasks = task_count() if task_args == ["all"] else len(task_args)
-    HARBOR_DIR.mkdir(exist_ok=True)
-    return {"runner": "harbor", "model": model, "argv": argv, "state": "queued",
-            "env": {"CLAUDE_FORCE_OAUTH": "1"},   # use the subscription token from .env
-            "trials": n_tasks * int(opts["k"]), "run_dir": HARBOR_PREFIX + name,
-            "ui_meta": {"model": model, "arm": arm, "k": opts["k"], "n": opts["n"],
-                        "expected": n_tasks * int(opts["k"])}}
-
-
 def make_run_job(body: dict[str, object]) -> Job:
     models = [str(m).strip() for m in body.get("models") or [] if str(m).strip()]
-    runners = [r for r in (body.get("runners") or ["tbench"]) if r in ("tbench", "harbor")]
     if not models:
         raise ValueError("pick at least one model")
-    if not runners:
-        raise ValueError("pick at least one runner")
     for m in models:
         if not MODEL_ID.match(m) or re.search(r"-\d{8}$", m):
             raise ValueError(f"bad model id {m!r} (no date suffix, e.g. claude-sonnet-5-5)")
@@ -955,44 +934,25 @@ def make_run_job(body: dict[str, object]) -> Job:
         raise ValueError(f"not set: {', '.join(missing)} (fill them in the setup panel)")
     if not s["docker_running"]:
         raise ValueError("Docker is not running")
-    if "tbench" in runners and not s["image"]:
+    if not s["image"]:
         raise ValueError(f"image {IMAGE} is missing - build it from the setup panel")
-    if "harbor" in runners and not s["harbor"]:
-        raise ValueError("Harbor is not installed - see the setup panel")
-    if "harbor" in runners and not s["harbor_network"]:
-        raise ValueError("Docker's kernel lacks CONFIG_NFT_FIB_INET, so Harbor cannot apply the tasks' "
-                         "network allowlist here (run `wsl --update`, then restart Docker Desktop)")
-    busy = {(str(st.get("runner")), str(st.get("model"))) for j in JOBS.values()
-            if j.state in ("running", "queued") for st in j.steps}
-    clash = busy & {(r, m) for r in runners for m in models}
+    busy = {str(st.get("model")) for j in JOBS.values() if j.state in ("running", "queued") for st in j.steps}
+    clash = busy & set(models)
     if clash:
-        raise ValueError("already running: " + ", ".join(f"{m} on {r}" for r, m in clash))
-    opts = {"k": k, "n": n, "timeout": timeout, "skill": skill}
+        raise ValueError("already running: " + ", ".join(sorted(clash)))
     n_tasks = task_count() if task_args == ["all"] else len(task_args)
     steps = []
     for m in models:
-        for r in runners:
-            if r == "tbench":
-                argv = uv_argv("run", "--model", m, "--k", str(k), "--n", str(n),
-                               "--timeout", str(timeout), *(["--skill", skill] if skill else []),
-                               "--tasks", *task_args)
-                steps.append({"runner": "tbench", "model": m, "argv": argv, "state": "queued",
-                              "trials": n_tasks * k})
-            else:
-                steps.append(harbor_step(m, task_args, opts))
-    label = (f"{' + '.join(models)} on {' + '.join(runners)} | {n_tasks} task(s) x k={k} | n={n}"
+        argv = uv_argv("run", "--model", m, "--k", str(k), "--n", str(n),
+                       "--timeout", str(timeout), *(["--skill", skill] if skill else []),
+                       "--tasks", *task_args)
+        steps.append({"runner": "tbench", "model": m, "argv": argv, "state": "queued", "trials": n_tasks * k})
+    label = (f"{' + '.join(models)} | {n_tasks} task(s) x k={k} | n={n}"
              + (f" | skill {Path(skill).name}" if skill else ""))
     return Job("run", label, steps, bool(body.get("parallel")))
 
 
 def start_run_job(job: Job) -> Job:
-    # Harbor creates its job folder late (after building the image). Record
-    # what was asked for now, so Results/Live show the run from the start.
-    for s in job.steps:
-        if s.get("runner") == "harbor":
-            d = HARBOR_DIR / str(s["run_dir"])[len(HARBOR_PREFIX):]
-            d.mkdir(parents=True, exist_ok=True)
-            (d / "ui-run.json").write_text(json.dumps(s["ui_meta"], indent=2), encoding="utf-8")
     return start_job(job)
 
 
@@ -1001,7 +961,7 @@ _COMPARE = ("import json,sys; from tbench.report import compare; "
 
 
 def run_compare(control: str, treatment: str) -> str:
-    """tbench's own paired compare, fed records from either runner."""
+    """tbench's own paired compare."""
     c, t = load(control)[3], load(treatment)[3]
     if not c or not t:
         return "one of the runs has no finished trials yet"
@@ -1102,9 +1062,7 @@ class Handler(BaseHTTPRequestHandler):
                           [{"argv": [docker, "build", "-t", IMAGE, f"{HARNESS}/image"], "state": "queued"}], False)
                 return self.send(start_job(job).public())
             if parts == ["api", "report"]:
-                kind, run = resolve_run(str(body["run"]))
-                if kind != "tbench":
-                    raise ValueError("report.md is a tbench file; Harbor runs keep result.json")
+                _, run = resolve_run(str(body["run"]))
                 job = Job("report", f"tbench report {run.name}",
                           [{"argv": uv_argv("report", str(run)), "state": "queued"}], False)
                 return self.send(start_job(job).public())

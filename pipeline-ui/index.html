@@ -82,6 +82,10 @@
   details.why table { margin-top: 4px; font-size: 12px; }
   details.why td, details.why th { padding: 2px 10px 2px 0; }
   .err { color: var(--bad); white-space: pre-wrap; } .okmsg { color: var(--good); }
+  .tokflag { color: var(--warn); font-size: 11px; cursor: help; margin-left: 2px; }
+  .curve { display: flex; align-items: flex-end; gap: 1px; height: 60px; margin: 6px 0 2px; }
+  .curve i { flex: 1; background: var(--muted); min-width: 2px; opacity: .6; }
+  .diag table { font-size: 12px; } .diag h3 { font-size: 13px; margin: 14px 0 4px; }
   .warnbox { border-left: 3px solid var(--warn); padding: 6px 10px; background: color-mix(in srgb, var(--warn) 8%, transparent); margin: 8px 0; font-size: 13px; }
   .modal { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: flex-start; justify-content: center; padding: 40px 16px; overflow: auto; z-index: 10; }
   .modal.on { display: flex; }
@@ -113,22 +117,12 @@
 <section class="view on" id="view-run">
   <div id="setupWarn"></div>
   <div class="panel">
-    <h2>Runner</h2>
-    <div class="models" id="runners">
-      <label class="model on"><input type="checkbox" data-runner="tbench" checked>
-        <span><b>tbench</b><small>the repo's harness · output in <code>runs/</code></small></span></label>
-      <label class="model"><input type="checkbox" data-runner="harbor">
-        <span><b>Harbor</b><small>same tasks, network allowlist enforced · output in <code>runs-harbor/</code></small></span></label>
-    </div>
-  </div>
-
-  <div class="panel">
     <h2>1 · Models</h2>
     <div class="models" id="models"></div>
     <div class="row" style="margin-top:12px">
       <label class="field">Other model id (optional, no date suffix)
         <input type="text" id="customModel" placeholder="claude-opus-4-8" style="width:260px"></label>
-      <label class="field">With more than one model or runner
+      <label class="field">With more than one model
         <select id="parallel">
           <option value="0">one after another (shares plan quota)</option>
           <option value="1">at the same time</option>
@@ -193,7 +187,7 @@
 <section class="view" id="view-results">
   <div class="panel">
     <div class="spread"><h2 style="margin:0">Runs</h2>
-      <div class="row"><label class="field" style="flex-direction:row;align-items:center;gap:6px">Runner<select class="runnerFilter"><option value="all">All</option><option value="tbench">tbench</option><option value="harbor">Harbor</option></select></label><button class="btn" id="exportBtn" disabled>Export failure notes (.md) for ticked runs</button></div></div>
+      <div class="row"><button class="btn" id="exportBtn" disabled>Export failure notes (.md) for ticked runs</button></div></div>
     <div id="runList" style="margin-top:10px" class="muted">Loading…</div>
   </div>
   <div class="panel" id="runPanel" style="display:none"></div>
@@ -205,7 +199,6 @@
     <h2>Paired compare (tbench compare)</h2>
     <p class="muted" style="margin-top:0">Per-task deltas, treatment minus control, with a bootstrap CI over tasks. Use it for a skill vs no-skill run, or two models on the same tasks.</p>
     <div class="row">
-      <label class="field" style="flex-direction:row;align-items:center;gap:6px">Runner<select class="runnerFilter"><option value="all">All</option><option value="tbench">tbench</option><option value="harbor">Harbor</option></select></label>
       <label class="field">Control<select id="cmpA" style="min-width:340px"></select></label>
       <label class="field">Treatment<select id="cmpB" style="min-width:340px"></select></label>
       <button class="btn primary" id="cmpGo">Compare</button>
@@ -246,9 +239,13 @@ async function api(path, opts = {}) {
   return data;
 }
 const fmt = (x, d = 3) => x == null ? "–" : Number(x).toFixed(d);
+const fmtTok = n => n == null || !n ? "–" : n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + "M" : n >= 1e3 ? Math.round(n / 1e3) + "k" : String(n);
+const fmtDur = sec => { if (sec == null || !sec) return "–"; sec = Math.round(sec);
+  return sec >= 3600 ? `${Math.floor(sec / 3600)}h ${Math.floor(sec % 3600 / 60)}m` : sec >= 60 ? `${Math.floor(sec / 60)}m ${sec % 60}s` : `${sec}s`; };
+const tokTip = t => t ? `${(t.total || 0).toLocaleString()} tokens: ${(t.input || 0).toLocaleString()} input, ${(t.output || 0).toLocaleString()} output, ${(t.cache_read || 0).toLocaleString()} cache read, ${(t.cache_write || 0).toLocaleString()} cache write` : "no usage recorded";
 const scoreCls = r => r == null ? "sn" : r >= 1 ? "s1" : r > 0 ? "sp" : "s0";
 
-const S = { status: null, models: [], tasks: [], selModels: new Set(["claude-haiku-4-5"]), runnerFilter: localStorage.getItem("runnerFilter") || "all", openWhy: new Set(), selTasks: new Set(), runners: new Set(["tbench"]),
+const S = { status: null, models: [], tasks: [], selModels: new Set(["claude-haiku-4-5"]), openWhy: new Set(), selTasks: new Set(),
             jobs: [], currentJob: null, logOffset: 0, runs: [], currentRun: null, ticked: new Set() };
 
 /* ---------- navigation ---------- */
@@ -269,10 +266,8 @@ async function loadStatus(refresh) {
   const s = S.status;
   const items = [["uv", s.uv], ["Docker", s.docker_running], ["image", s.image],
                  ["token", s.secrets.CLAUDE_CODE_OAUTH_TOKEN], ["MCP URL", s.secrets.US_EDU_MCP_URL]];
-  const hItems = [["Harbor", s.harbor && s.harbor_network]];
-  $("#chips").innerHTML = [...items, ...hItems].map(([n, ok]) => `<span class="chip ${ok ? "ok" : "no"}">${n}</span>`).join("");
-  const bad = [...items.filter(i => !i[1]).map(i => i[0]),
-               ...(S.runners.has("harbor") && !(s.harbor && s.harbor_network) ? ["Harbor"] : [])];
+  $("#chips").innerHTML = items.map(([n, ok]) => `<span class="chip ${ok ? "ok" : "no"}">${n}</span>`).join("");
+  const bad = items.filter(i => !i[1]).map(i => i[0]);
   $("#setupWarn").innerHTML = bad.length ? `<div class="warnbox">Not ready: ${bad.join(", ")}. Open <a href="#" onclick="show('setup');return false">Setup</a>.</div>` : "";
   const line = (ok, title, fix) => `<tr><td>${ok ? "✅" : "❌"}</td><td>${title}</td><td>${ok ? "" : fix}</td></tr>`;
   $("#checks").innerHTML = `<table>
@@ -282,9 +277,6 @@ async function loadStatus(refresh) {
     ${line(s.image, `image ${esc(s.image_name)}`, `<button class="btn" onclick="buildImage()">Build image (~1 min)</button>`)}
     ${line(s.secrets.CLAUDE_CODE_OAUTH_TOKEN, "CLAUDE_CODE_OAUTH_TOKEN set", "Run <code>claude setup-token</code>, paste below.")}
     ${line(s.secrets.US_EDU_MCP_URL, "US_EDU_MCP_URL set", "Paste the data server URL below.")}
-    <tr><td colspan="3" class="muted" style="padding-top:14px">Harbor runner (optional)</td></tr>
-    ${line(s.harbor, "Harbor installed", `Install: <pre>${esc(s.install_harbor)}</pre>`)}
-    ${line(s.harbor_network, "Docker kernel supports Harbor's network allowlist (CONFIG_NFT_FIB_INET)", "Update WSL in an admin PowerShell: <code>wsl --update</code>, then <code>wsl --shutdown</code> and restart Docker Desktop.")}
   </table><p class="muted">Repo: <code>${esc(s.repo)}</code></p>`;
 }
 $("#recheck").onclick = () => loadStatus(true);
@@ -303,11 +295,6 @@ function renderModels() {
     <input type="checkbox" data-model="${m.id}" ${S.selModels.has(m.id) ? "checked" : ""}>
     <span><b>${esc(m.label)}</b><small><code>${m.id}</code> · ${esc(m.note)}</small></span></label>`).join("");
 }
-function renderRunners() {
-  document.querySelectorAll("#runners input").forEach(i => { i.checked = S.runners.has(i.dataset.runner); i.closest(".model").classList.toggle("on", i.checked); });
-}
-$("#runners").onchange = e => { const r = e.target.dataset.runner; e.target.checked ? S.runners.add(r) : S.runners.delete(r);
-  renderRunners(); renderPlan(); if (S.status) loadStatus(); };
 $("#models").onchange = e => { const id = e.target.dataset.model; e.target.checked ? S.selModels.add(id) : S.selModels.delete(id); renderModels(); renderPlan(); };
 
 function visibleTasks() {
@@ -348,22 +335,19 @@ function chosenTasks() { return $("#allTasks").checked ? "all" : S.tasks.map(t =
 function renderPlan() {
   const models = chosenModels(), tasks = chosenTasks(), k = +$("#k").value || 0, n = +$("#n").value || 1;
   const nt = tasks === "all" ? S.tasks.length : tasks.length, trials = nt * k;
-  const skill = $("#skill").value.trim(), runners = [...S.runners], arms = models.length * runners.length;
-  $("#plan").innerHTML = `<b>${models.length}</b> model(s) × <b>${runners.length}</b> runner(s) × <b>${nt}</b> task(s) × k=<b>${k}</b> = <b>${trials * arms}</b> trials
-     ${arms > 1 ? `<span class="muted">(${trials} per model and runner, ${$("#parallel").value === "1" ? "all at the same time" : "one after another"})</span>` : ""}
-     ${S.runners.has("harbor") ? `<div class="muted" style="margin-top:4px">Harbor builds each task's container image the first time it runs it (a few minutes per task, once).</div>` : ""}
+  const skill = $("#skill").value.trim(), arms = models.length;
+  $("#plan").innerHTML = `<b>${models.length}</b> model(s) × <b>${nt}</b> task(s) × k=<b>${k}</b> = <b>${trials * arms}</b> trials
+     ${arms > 1 ? `<span class="muted">(${trials} per model, ${$("#parallel").value === "1" ? "all at the same time" : "one after another"})</span>` : ""}
      ${trials * arms > 40 ? `<div class="warnbox">Each trial uses your Claude plan quota and a full arm can take hours. Trials that end <code>rate_limited</code> are not scored; re-run them from the Results tab.</div>` : ""}`;
   const t = tasks === "all" ? "all" : (tasks.length > 3 ? tasks.slice(0, 3).join(" ") + ` … (+${tasks.length - 3})` : tasks.join(" "));
-  const hi = tasks === "all" ? "" : " " + (tasks.length > 3 ? tasks.slice(0, 3).map(x => "-i " + x).join(" ") + ` … (+${tasks.length - 3})` : tasks.map(x => "-i " + x).join(" "));
-  $("#cmdPreview").textContent = models.flatMap(m => runners.map(r => r === "tbench"
-    ? `uv run --project tbench-harness-claude tbench run --model ${m} --k ${k} --n ${n} --timeout ${$("#timeout").value}${skill ? " --skill " + skill : ""} --tasks ${t || "(none)"}`
-    : `harbor run -p ipeds-tbench/tasks -a claude-code -m anthropic/${m} -k ${k} -n ${n} -o runs-harbor --mcp-config <us-edu-mcp> --ak version=2.1.237 --ak disallowed_tools=Bash,WebFetch,WebSearch,NotebookEdit …${skill ? " --skill " + skill : ""}${hi}`)).join("\n") || "(pick a model and a runner)";
-  $("#launch").disabled = !models.length || !nt || !k || !runners.length;
+  $("#cmdPreview").textContent = models.map(m =>
+    `uv run --project tbench-harness-claude tbench run --model ${m} --k ${k} --n ${n} --timeout ${$("#timeout").value}${skill ? " --skill " + skill : ""} --tasks ${t || "(none)"}`).join("\n") || "(pick a model)";
+  $("#launch").disabled = !models.length || !nt || !k;
 }
 $("#launch").onclick = async () => {
   $("#launchMsg").innerHTML = "";
   try {
-    const job = await api("/api/jobs", {body: {models: chosenModels(), runners: [...S.runners], tasks: chosenTasks(), k: +$("#k").value, n: +$("#n").value,
+    const job = await api("/api/jobs", {body: {models: chosenModels(), tasks: chosenTasks(), k: +$("#k").value, n: +$("#n").value,
       timeout: +$("#timeout").value, skill: $("#skill").value.trim(), parallel: $("#parallel").value === "1"}});
     openJob(job.id); livePick = null; show("live");
   } catch (e) { $("#launchMsg").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
@@ -377,7 +361,7 @@ async function loadJobs() {
   $("#jobList").innerHTML = S.jobs.length ? `<table><tr><th>Started</th><th>Job</th><th>State</th><th>Progress</th></tr>` +
     S.jobs.map(j => {
       const prog = j.steps.map(s => { const r = byName[s.run_dir]; const tot = s.trials || r?.expected;
-        return s.model ? `<div class="row" style="gap:6px"><code style="width:210px">${s.model} · ${s.runner || "tbench"}</code>
+        return s.model ? `<div class="row" style="gap:6px"><code style="width:210px">${s.model}</code>
           <div class="bar" style="width:120px"><i style="width:${r && tot ? 100 * r.done / tot : 0}%"></i></div>
           <span class="muted">${r ? r.done : 0}/${tot ?? "?"}${r?.mean != null ? " · mean " + fmt(r.mean) : ""}</span></div>` : ""; }).join("");
       return `<tr class="click" onclick="openJob('${j.id}')"><td>${new Date(j.created * 1000).toLocaleString()}</td>
@@ -398,7 +382,7 @@ async function pollLog() {
   const j = r.job;
   $("#jobTitle").innerHTML = `${esc(j.label)} · <span class="state ${j.state}">${j.state}</span>`;
   $("#cancelJob").style.display = j.state === "running" ? "" : "none";
-  $("#jobSteps").innerHTML = j.steps.map(s => s.model ? `<div>${s.model} on ${s.runner || "tbench"}: <span class="state ${s.state}">${s.state}</span>
+  $("#jobSteps").innerHTML = j.steps.map(s => s.model ? `<div>${s.model}: <span class="state ${s.state}">${s.state}</span>
      ${s.run_dir ? ` → <a href="#" onclick="openRun('${s.run_dir}');return false">${s.run_dir}</a>` : ""}</div>` : "").join("");
 }
 $("#cancelJob").onclick = async () => {
@@ -407,31 +391,22 @@ $("#cancelJob").onclick = async () => {
 };
 
 /* ---------- results ---------- */
-/* runner filter, shared by Results and Compare, remembered across reloads */
-const shownRuns = () => S.runs.filter(r => S.runnerFilter === "all" || r.runner === S.runnerFilter);
-document.querySelectorAll(".runnerFilter").forEach(sel => {
-  sel.value = S.runnerFilter;
-  sel.onchange = () => {
-    S.runnerFilter = sel.value; localStorage.setItem("runnerFilter", sel.value);
-    document.querySelectorAll(".runnerFilter").forEach(o => o.value = sel.value);
-    loadRuns(); fillCompare();
-  };
-});
+const shownRuns = () => S.runs;
 async function loadRuns() {
   S.runs = await api("/api/runs");
-  const runs = shownRuns(), hidden = S.runs.length - runs.length;
-  $("#runList").innerHTML = (runs.length ? `<table><tr><th></th><th>Run</th><th>Runner</th><th>Model</th><th>Arm</th><th>Progress</th>
-    <th class="num">Mean</th><th class="num">Solved</th><th>Not measured</th><th class="num">Cost</th></tr>` +
+  const runs = shownRuns();
+  $("#runList").innerHTML = (runs.length ? `<table><tr><th></th><th>Run</th><th>Model</th><th>Arm</th><th>Progress</th>
+    <th class="num">Mean</th><th class="num">Solved</th><th>Not measured</th><th class="num">Time</th><th class="num">Tokens</th><th class="num">Cost</th></tr>` +
     runs.map(r => `<tr class="click" onclick="openRun('${r.name}')">
       <td onclick="event.stopPropagation()"><input type="checkbox" data-tick="${r.name}" ${S.ticked.has(r.name) ? "checked" : ""}></td>
-      <td><code>${r.dir}</code>${r.running ? ' <span class="state running">running</span>' : (r.runner === "tbench" && !r.has_report ? ' <span class="muted">(no report.md)</span>' : "")}</td>
-      <td>${r.runner}</td><td>${esc(r.model)}</td><td>${esc(r.arm)}</td>
+      <td><code>${r.dir}</code>${r.running ? ' <span class="state running">running</span>' : (!r.has_report ? ' <span class="muted">(no report.md)</span>' : "")}</td>
+      <td>${esc(r.model)}</td><td>${esc(r.arm)}</td>
       <td><div class="bar"><i style="width:${r.expected ? 100 * r.done / r.expected : 0}%"></i></div><span class="muted">${r.done}/${r.expected ?? "?"}</span></td>
       <td class="num"><b>${fmt(r.mean, 4)}</b></td><td class="num">${r.solved}/${r.measured}</td>
       <td>${Object.entries(r.unmeasured).map(([k, v]) => `${v} ${k}`).join(", ") || "0"}</td>
+      <td class="num">${fmtDur(r.seconds)}</td><td class="num" title="${esc(tokTip(r.tokens))}">${fmtTok(r.tokens?.total)}</td>
       <td class="num">$${r.cost.toFixed(2)}</td></tr>`).join("") + "</table>"
-    : (S.runs.length ? `No ${S.runnerFilter} runs.` : `No runs yet. They appear here as soon as a run starts.`))
-    + (hidden ? `<p class="muted" style="margin:8px 0 0">${hidden} run(s) from the other runner hidden by the Runner filter.</p>` : "");
+    : `No runs yet. They appear here as soon as a run starts.`);
   $("#exportBtn").disabled = !tickedShown().length;
   if (S.currentRun) renderRun(S.currentRun, true);
 }
@@ -451,29 +426,34 @@ async function renderRun(name, quietRefresh) {
   const unmeasuredTasks = d.tasks.filter(t => t.unmeasured).map(t => t.task);
   const below = d.tasks.filter(t => t.mean != null && t.mean < 1);
   $("#runPanel").style.display = "";
-  $("#runPanel").innerHTML = `<div class="spread"><h2 style="margin:0">${esc(s.model)} · ${esc(s.arm)} · ${s.runner} · <code>${s.dir}</code></h2>
+  $("#runPanel").innerHTML = `<div class="spread"><h2 style="margin:0">${esc(s.model)} · ${esc(s.arm)} · <code>${s.dir}</code></h2>
       <div class="row">
-        ${unmeasuredTasks.length ? `<button class="btn" onclick="rerun(${esc(JSON.stringify(unmeasuredTasks))}, '${esc(s.model)}', ${s.k || 3}, '${s.runner}')">Re-run ${unmeasuredTasks.length} task(s) with unmeasured trials</button>` : ""}
-        ${below.length ? `<button class="btn" onclick="rerun(${esc(JSON.stringify(below.map(t => t.task)))}, '${esc(s.model)}', ${s.k || 3}, '${s.runner}')">Re-run ${below.length} task(s) below 1.0</button>` : ""}
-        ${s.runner === "tbench" ? `<button class="btn" onclick="rerender('${s.name}')">Re-render report.md</button>` : ""}
+        ${unmeasuredTasks.length ? `<button class="btn" onclick="rerun(${esc(JSON.stringify(unmeasuredTasks))}, '${esc(s.model)}', ${s.k || 3})">Re-run ${unmeasuredTasks.length} task(s) with unmeasured trials</button>` : ""}
+        ${below.length ? `<button class="btn" onclick="rerun(${esc(JSON.stringify(below.map(t => t.task)))}, '${esc(s.model)}', ${s.k || 3})">Re-run ${below.length} task(s) below 1.0</button>` : ""}
+        <button class="btn" onclick="rerender('${s.name}')">Re-render report.md</button>
       </div></div>
     <div class="stats" style="margin-top:12px">
       <div class="stat"><b>${fmt(s.mean, 4)}</b><span>mean reward (measured only)</span></div>
       <div class="stat"><b>${s.solved}/${s.measured}</b><span>trials solved (1.0)</span></div>
       <div class="stat"><b>${s.done}/${s.expected ?? "?"}</b><span>trials recorded</span></div>
       <div class="stat"><b>${Object.values(s.unmeasured).reduce((a, b) => a + b, 0)}</b><span>not measured ${Object.entries(s.unmeasured).map(([k, v]) => `· ${v} ${k}`).join(" ")}</span></div>
-      <div class="stat"><b>$${s.cost.toFixed(2)}</b><span>cost (reported)</span></div>
+      <div class="stat"><b>${fmtDur(s.seconds)}</b><span>agent time, all trials (avg ${fmtDur(s.done ? s.seconds / s.done : 0)} per trial)</span></div>
+      <div class="stat" title="${esc(tokTip(s.tokens))}"><b>${fmtTok(s.tokens?.total)}</b><span>tokens · ${fmtTok(s.tokens?.output)} output · ${fmtTok(s.tokens?.cache_read)} cache read</span></div>
+      <div class="stat"><b>$${s.cost.toFixed(2)}</b><span>cost${s.cost_recorded && Math.abs(s.cost_recorded - s.cost) > 0.01 ? ` (tbench recorded $${s.cost_recorded.toFixed(2)}, which double-counts multi-turn trials)` : ""}</span></div>
     </div>
-    <p class="muted">Click a score to open that trial. For each task below 1.0, write one line on what went wrong — saved to <code>${s.runner === "harbor" ? "runs-harbor" : "runs"}/${s.dir}/ui-notes.json</code> and used by the export. The grey text is a factual hint from <code>grade.wrong</code> / <code>grade.missing</code>; check the transcript before you trust it.</p>
-    <table><tr><th>Task</th><th class="num">Mean</th><th>Trials</th><th style="width:42%">What went wrong</th></tr>
+    <p class="muted">Click a score to open that trial. For each task below 1.0, write one line on what went wrong — saved to <code>runs/${s.dir}/ui-notes.json</code> and used by the export. The grey text is a factual hint from <code>grade.wrong</code> / <code>grade.missing</code>; check the transcript before you trust it.</p>
+    <table><tr><th>Task</th><th class="num">Mean</th><th>Trials</th><th class="num">Time</th><th class="num">Tokens</th><th style="width:38%">What went wrong</th></tr>
     ${d.tasks.map(t => { const needs = (t.mean != null && t.mean < 1) || t.unmeasured;
       const hints = [...new Set(t.trials.map(x => x.hint).filter(Boolean))].join(" | ");
       return `<tr><td><code>${t.task}</code></td><td class="num"><b>${fmt(t.mean)}</b></td>
-        <td>${t.trials.map(x => `<span class="score ${scoreCls(x.reward)}" title="${esc(x.stop)}" onclick="openTrial('${s.name}','${x.ref}')">${x.reward == null ? "–" : x.reward.toFixed(2)}</span>`).join("")}</td>
+        <td>${t.trials.map(x => `<span class="score ${scoreCls(x.reward)}" title="${esc(`${x.stop} · ${fmtDur(x.seconds)} · ${tokTip(x.tokens)}`)}" onclick="openTrial('${s.name}','${x.ref}')">${x.reward == null ? "–" : x.reward.toFixed(2)}</span>${x.outlier || (x.flags || []).length ? `<span class="tokflag" title="${esc([x.outlier ? `uses over 2x the run's median tokens (${fmtTok(d.median_tokens)})` : "", ...(x.flags || [])].filter(Boolean).join("\n"))}">⚠</span>` : ""}`).join("")}</td>
+        <td class="num" title="avg ${fmtDur(t.trials.length ? t.seconds / t.trials.length : 0)} per trial">${fmtDur(t.seconds)}</td>
+        <td class="num" title="${esc(tokTip(t.tokens))} · avg ${fmtTok(t.trials.length ? t.tokens.total / t.trials.length : 0)} per trial">${fmtTok(t.tokens?.total)}</td>
         <td>${needs ? `<textarea class="note" rows="2" data-task="${t.task}" placeholder="One line on what went wrong (grader details below)">${esc(t.note)}</textarea>
           <details class="why"${S.openWhy.has(t.task) ? " open" : ""} data-task="${t.task}"><summary>Grader details: ${esc(hints.length > 90 ? hints.slice(0, 90) + "…" : hints)}</summary>
             ${t.trials.filter(x => x.detail || x.hint).map(x => whyBlock(s.name, x)).join("")}</details>` : ""}</td></tr>`; }).join("")}
     </table>
+    ${tokenTable(s.name, d)}
     ${d.report ? `<details style="margin-top:12px"><summary>report.md</summary><pre>${esc(d.report)}</pre></details>` : ""}`;
   $("#runPanel").querySelectorAll(".note").forEach(inp => {
     const fit = () => { inp.style.height = "auto"; inp.style.height = inp.scrollHeight + 2 + "px"; };
@@ -486,7 +466,7 @@ async function renderRun(name, quietRefresh) {
 }
 function whyBlock(run, x) {
   const d = x.detail || {wrong: [], missing: [], unexpected: []}, list = v => (v || []).map(esc).join(", ");
-  return `<div class="trialwhy"><b>Trial ${esc(String(x.trial))}</b> · ${x.reward == null ? "not measured" : x.reward.toFixed(2)} · ${esc(x.stop || "")}
+  return `<div class="trialwhy"><b>Trial ${esc(String(x.trial))}</b> · ${x.reward == null ? "not measured" : x.reward.toFixed(2)} · ${esc(x.stop || "")} · ${fmtDur(x.seconds)} · ${fmtTok(x.tokens?.total)} tokens
     · <a href="#" onclick="openTrial('${run}','${x.ref}');return false">open transcript</a>
     ${d.why ? `<div>${esc(d.why)}</div>` : ""}
     ${d.error ? `<div>Grader error: ${esc(d.error)}</div>` : ""}
@@ -497,8 +477,40 @@ function whyBlock(run, x) {
       ${d.wrong.map(w => `<tr><td>${esc(w.year)}</td><td class="num">${list(w.expected)}</td><td class="num">${list(w.actual)}</td></tr>`).join("")}</table>` : ""}
     ${!d.why && !d.error && !d.missing.length && !d.unexpected.length && !d.wrong.length ? `<div>${esc(x.hint)}</div>` : ""}</div>`;
 }
-function rerun(tasks, model, k, runner) {
-  S.runners = new Set([runner || "tbench"]); renderRunners();
+function tokenTable(run, d) {
+  const rows = d.tasks.flatMap(t => t.trials.map(x => ({...x, task: t.task}))).filter(x => x.tokens).sort((a, b) => b.tokens.total - a.tokens.total);
+  if (!rows.length) return "";
+  return `<details style="margin-top:12px"><summary>Token use by trial (highest first, median ${fmtTok(d.median_tokens)})</summary>
+    <p class="muted" style="margin:6px 0">Each API call re-sends the whole context, so tokens grow with context size × number of calls. ⚠ marks trials over 2× the median or with a leak pattern. Click a row for the full breakdown.</p>
+    <table><tr><th>Trial</th><th>Task</th><th class="num">Score</th><th class="num">Time</th><th class="num">Tokens</th><th class="num">Output</th><th class="num">Cost</th><th>Flags</th></tr>
+    ${rows.map(x => `<tr class="click" onclick="openTrial('${run}','${x.ref}')"><td>${esc(String(x.trial))}</td><td><code>${esc(x.task.slice(0, 40))}</code></td>
+      <td class="num">${x.reward == null ? "–" : x.reward.toFixed(2)}</td><td class="num">${fmtDur(x.seconds)}</td>
+      <td class="num" title="${esc(tokTip(x.tokens))}">${x.outlier ? "⚠ " : ""}${fmtTok(x.tokens.total)}</td><td class="num">${fmtTok(x.tokens.output)}</td>
+      <td class="num">$${fmt(x.cost, 2)}</td><td style="font-size:12px">${esc((x.flags || []).join("; "))}</td></tr>`).join("")}</table></details>`;
+}
+function diagBlock(g) {
+  if (!g || !g.billed_tokens) return "";
+  const peak = Math.max(1, ...g.context_curve);
+  const share = n => Math.round(100 * n / g.billed_tokens) + "%";
+  const agents = g.agents.filter(a => a.tokens);
+  if (g.unattributed) agents.push({agent: "subagents (calls not in the transcript)", tokens: g.unattributed, calls: null, output: null, peak_ctx: null});
+  return `<details class="diag" open style="margin-top:12px"><summary><b>Token diagnosis</b>: ${fmtTok(g.billed_tokens)} billed tokens · ${g.api_calls} API calls · ${g.tool_calls} tool calls (${g.tool_errors} errors) · cache hit ${g.cache_hit == null ? "–" : Math.round(100 * g.cache_hit) + "%"}</summary>
+    ${g.flags.length ? g.flags.map(f => `<div class="warnbox">${esc(f)}</div>`).join("") : `<p class="muted">No leak pattern found.</p>`}
+    <h3>Where the tokens went</h3>
+    <table><tr><th>Who</th><th class="num">Tokens</th><th class="num">Share</th><th class="num">API calls</th><th class="num">Output</th><th class="num">Peak context</th></tr>
+      ${agents.map(a => `<tr><td>${esc(a.agent)}</td><td class="num">${fmtTok(a.tokens)}</td><td class="num">${share(a.tokens)}</td><td class="num">${a.calls ?? "–"}</td><td class="num">${a.output == null ? "–" : fmtTok(a.output)}</td><td class="num">${a.peak_ctx == null ? "–" : fmtTok(a.peak_ctx)}</td></tr>`).join("")}</table>
+    ${g.context_curve.length ? `<h3>Main agent context per API call (peak ${fmtTok(peak)})</h3>
+      <div class="curve">${g.context_curve.map(c => `<i style="height:${Math.max(2, 100 * c / peak)}%" title="${c.toLocaleString()} tokens"></i>`).join("")}</div>
+      <p class="muted" style="margin:0">Each bar is one API call, billed for its whole height. A rising staircase means tool results piling up in context.</p>` : ""}
+    <h3>Tools</h3>
+    <table><tr><th>Tool</th><th class="num">Calls</th><th class="num">Errors</th><th class="num">Result tokens (≈)</th></tr>
+      ${g.tools.map(t => `<tr><td><code>${esc(t.tool)}</code></td><td class="num">${t.calls}</td><td class="num">${t.errors ? `<span class="err">${t.errors}</span>` : 0}</td><td class="num">${fmtTok(t.result_tokens)}</td></tr>`).join("")}</table>
+    ${g.repeats.length ? `<h3>Repeated identical calls</h3><table>${g.repeats.map(r => `<tr><td class="num">${r.count}×</td><td><code style="font-size:11px">${esc(r.call)}</code></td></tr>`).join("")}</table>` : ""}
+    <h3>Largest tool results</h3>
+    <table>${g.biggest_results.map(b => `<tr><td class="num">≈${fmtTok(b.tokens)}</td><td><code>${esc(b.tool)}</code>${b.error ? ' <span class="err">error</span>' : ""}</td><td style="font-size:11px" class="muted">${esc(b.preview)}</td></tr>`).join("")}</table>
+  </details>`;
+}
+function rerun(tasks, model, k) {
   $("#allTasks").checked = false; $("#taskFilter").value = ""; S.selTasks = new Set(tasks);
   S.selModels = new Set(S.models.some(m => m.id === model) ? [model] : []);
   $("#customModel").value = S.models.some(m => m.id === model) ? "" : model; $("#k").value = k;
@@ -515,10 +527,12 @@ async function openTrial(run, trial) {
       <div class="stat"><b>${t.reward == null ? "–" : fmt(t.reward)}</b><span>reward${t.passed ? " · passed" : ""}</span></div>
       <div class="stat"><b>${esc(t.stop)}</b><span>${esc(t.why)}</span></div>
       <div class="stat"><b>${g.rows_correct ?? "–"}/${g.rows_expected ?? "–"}</b><span>years correct</span></div>
-      <div class="stat"><b>${t.turns ?? "–"}</b><span>turns · ${t.seconds ?? "–"} s</span></div>
+      <div class="stat"><b>${fmtDur(t.seconds)}</b><span>${t.turns ?? "–"} turns</span></div>
+      <div class="stat" title="${esc(tokTip(t.tokens))}"><b>${fmtTok(t.tokens?.total)}</b><span>tokens · ${fmtTok(t.tokens?.input)} in · ${fmtTok(t.tokens?.output)} out · ${fmtTok(t.tokens?.cache_read)} cache read · ${fmtTok(t.tokens?.cache_write)} cache write · $${fmt(t.cost_usd, 2)}</span></div>
       <div class="stat"><b>${esc(t.model || "?")}</b><span>model that served</span></div>
     </div>
     ${t.note ? `<div class="warnbox">${esc(t.note)}</div>` : ""}
+    ${diagBlock(d.diagnosis)}
     ${g.contract_clean === false ? `<div class="warnbox">contract_clean is false: the answer's shape broke the file contract.</div>` : ""}
     ${wrong.length ? `<h2 style="margin-top:14px">Wrong years</h2><table><tr><th>Year</th><th>Expected</th><th>Actual</th></tr>
       ${wrong.map(([y, v]) => `<tr><td>${esc(y)}</td><td>${esc((v.expected || []).join(", "))}</td><td>${esc((v.actual || []).join(", "))}</td></tr>`).join("")}</table>` : ""}
@@ -529,7 +543,7 @@ async function openTrial(run, trial) {
       ${d.timeline.map(e => `<div class="${e.kind}">${e.kind === "call" ? "→ <b>" + esc(e.tool) + "</b>  " : e.kind === "result" || e.kind === "error" ? "← " : e.kind === "end" ? "── " : ""}${esc(e.text)}</div>`).join("") || "<div>(no stream.jsonl)</div>"}
     </div></details>
     <details style="margin-top:12px"><summary>prompt.txt</summary><pre>${esc(d.prompt)}</pre></details>
-    ${d.stderr ? `<details style="margin-top:12px"><summary>${S.runData?.summary?.runner === "harbor" ? "trial.log" : "stderr.txt"}</summary><pre>${esc(d.stderr)}</pre></details>` : ""}`;
+    ${d.stderr ? `<details style="margin-top:12px"><summary>stderr.txt</summary><pre>${esc(d.stderr)}</pre></details>` : ""}`;
   $("#modal").classList.add("on");
 }
 $("#modal").onclick = e => { if (e.target.id === "modal") e.target.classList.remove("on"); };
@@ -543,7 +557,7 @@ async function loadLive() {
   const runs = await api("/api/runs");
   if (!runs.length) { $("#liveBody").innerHTML = `<div class="panel muted">No runs yet.</div>`; return; }
   const name = (livePick && runs.some(r => r.name === livePick)) ? livePick : (runs.find(r => r.running) || runs[0]).name;
-  $("#liveRun").innerHTML = runs.map(r => `<option value="${r.name}" ${r.name === name ? "selected" : ""}>${r.running ? "● " : ""}${r.runner} · ${r.dir}</option>`).join("");
+  $("#liveRun").innerHTML = runs.map(r => `<option value="${r.name}" ${r.name === name ? "selected" : ""}>${r.running ? "● " : ""}${r.dir}</option>`).join("");
   const d = await api(`/api/runs/${name}/live`), s = d.summary;
   const timed = d.finished.filter(f => f.seconds && f.stop !== "harness_error");
   const avg = timed.length ? timed.reduce((a, f) => a + f.seconds, 0) / timed.length : null;
@@ -578,7 +592,7 @@ async function loadLive() {
 async function fillCompare() {
   S.runs = await api("/api/runs");
   const runs = shownRuns();
-  const opts = runs.map(r => `<option value="${r.name}">${r.runner} · ${r.dir} (mean ${fmt(r.mean)})</option>`).join("");
+  const opts = runs.map(r => `<option value="${r.name}">${r.dir} (mean ${fmt(r.mean)})</option>`).join("");
   const a = $("#cmpA").value, b = $("#cmpB").value;
   $("#cmpA").innerHTML = opts; $("#cmpB").innerHTML = opts;
   const has = v => runs.some(r => r.name === v);

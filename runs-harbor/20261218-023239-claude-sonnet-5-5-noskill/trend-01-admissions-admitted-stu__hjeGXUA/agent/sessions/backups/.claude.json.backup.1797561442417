@@ -1,8 +1,0 @@
-{
-  "mcpServers": {
-    "us-edu-mcp": {
-      "type": "http",
-      "url": "<US_EDU_MCP_URL>"
-    }
-  }
-}

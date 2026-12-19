@@ -1,0 +1,20 @@
+{
+  "answer_sha256": null,
+  "arm": "noskill",
+  "cost_usd": 0.0,
+  "grade": {},
+  "harness": "70e55ddd6002",
+  "measured": false,
+  "model": null,
+  "note": "",
+  "passed": false,
+  "reward": null,
+  "seconds": 2.9,
+  "server": "54148a3ac41cdaddd30d8dbc764754e098ca4b8a7f5b481c4c462306bc5a9ae0",
+  "skill": "",
+  "stop": "rate_limited",
+  "task": "trend-03-admissions-applications-received",
+  "trial": "007",
+  "turns": 1,
+  "why": "the subscription rate limit stopped the agent"
+}

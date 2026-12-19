@@ -13,36 +13,28 @@ python pipeline-ui/server.py              # any Python 3.9+, no packages needed
 |---|---|
 | Run | Pick Haiku 4.5 / Sonnet 5.5 / Opus 5.5 (or any model id), pick tasks by subject, search, or all, set `k`, `n`, timeout, optional `--skill`. Shows trial count and the exact commands before launch. Several models run one after another by default (they share your plan quota). |
 | Jobs | Live log and progress for each run started here. Cancel stops tbench and its trial containers. |
-| Results | Every folder in `runs/`: progress, mean reward, solved, not measured, cost. Open a run for per-task scores; click a score for the trial: wrong/missing years, the answer, and the transcript as a timeline. |
+| Results | Every folder in `runs/`: progress, mean reward, solved, not measured, time, tokens, cost. Open a run for per-task scores; click a score for the trial: wrong/missing years, the answer, and the transcript as a timeline. |
 | Compare | `tbench compare` between two runs (skill vs no skill, or two models). |
 | Setup | Checks uv, Docker, the agent image (one-click build), and the two `.env` values. |
 
-## Two runners: tbench and Harbor
+## Time, tokens and token leaks
 
-Tick one or both on the Run tab. Both run the same task folders in `ipeds-tbench/tasks/`.
+Results shows agent time, tokens and cost per run, per task and per trial (hover a number for the
+input / output / cache split). They come from the last `result` line of each trial's transcript, where
+Claude Code keeps a running total for the session. tbench's own `cost_usd` adds those running totals up, so it
+overstates multi-turn trials; the UI shows the corrected cost and, when they differ, what tbench recorded.
 
-| | tbench | Harbor |
-|---|---|---|
-| Command | `uv run --project tbench-harness-claude tbench run ...` | `harbor run -p ipeds-tbench/tasks -a claude-code ...` |
-| Output | `runs/` | `runs-harbor/` (gitignored) |
-| Agent network | open; isolation is by denied tools | the task's `task.toml` allowlist, enforced: only `api.anthropic.com` and the data server |
-| Grader | `tests/grade.py`, run by tbench | the same `tests/test.sh` -> `grade.py`, in a separate offline container |
+To find where tokens leak:
 
-The Harbor run is set up to match tbench: Claude Code 2.1.237, Bash/WebFetch/WebSearch/NotebookEdit
-denied, the one `us-edu-mcp` server, every model alias pinned to the chosen model, and your
-subscription token (`CLAUDE_FORCE_OAUTH=1`). A Harbor trial that times out, hits the rate limit,
-or errors has no score, the same rule as tbench. Results, Live, export and Compare read both runners; the **Runner** filter (All / tbench / Harbor) on Results and Compare narrows the list, and export only includes ticked runs the filter shows.
-Harbor runs don't record the data-server fingerprint, so Compare says it can't check that.
+- **Token use by trial** (in a run) lists trials highest first. ⚠ marks a trial over 2x the run's median
+  or one that matches a leak pattern.
+- **Token diagnosis** (open a trial) splits tokens between the main agent and each helper subagent, plots the
+  context size of every API call, and lists tool calls and errors, repeated identical calls, and the largest
+  tool results. Every API call is billed for the whole context, so the usual leaks are helper subagents
+  redoing work, failed calls being retried, big results kept in context, and long call chains.
+- Export adds time and tokens per run and per task.
 
-Harbor needs:
-
-- `uv tool install harbor`
-- A Docker kernel with `CONFIG_NFT_FIB_INET`, so Harbor can switch a container from public
-  network (setup) to the allowlist (agent). On Windows, WSL 3.0.5 (kernel 6.18) has it; WSL 2.6.1
-  (kernel 6.6) did not. Fix: `wsl --update`, `wsl --shutdown`, restart Docker Desktop. The Setup tab checks this.
-
-The first Harbor trial of each task builds that task's image (a few minutes, once).
-The MCP config Harbor needs is written to `pipeline-ui/.secrets/` (gitignored, holds the URL).
+All of this is read from files on disk; it uses no tokens.
 
 ## Part 1 workflow
 

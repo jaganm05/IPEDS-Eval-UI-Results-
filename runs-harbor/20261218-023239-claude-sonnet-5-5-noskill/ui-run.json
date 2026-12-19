@@ -1,7 +1,0 @@
-{
-  "model": "claude-sonnet-5-5",
-  "arm": "noskill",
-  "k": 3,
-  "n": 1,
-  "expected": 9
-}

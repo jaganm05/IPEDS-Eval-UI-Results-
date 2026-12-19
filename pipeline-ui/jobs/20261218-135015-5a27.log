@@ -25,3 +25,25 @@ $ uv run --project tbench-harness-claude tbench run --model claude-haiku-4-5 --k
 
 $ uv run --project tbench-harness-claude tbench run --model claude-sonnet-5-5 --k 3 --n 1 --timeout 1800 --tasks trend-01-admissions-admitted-student-enrollment-rate trend-02-admissions-applicant-admission-rate trend-03-admissions-applications-received
   001  trend-01-admissions-admitted-student-enrollmen    1.000  answered
+  002  trend-01-admissions-admitted-student-enrollmen    1.000  answered
+  003  trend-01-admissions-admitted-student-enrollmen        -  rate_limited
+  004  trend-02-admissions-applicant-admission-rate          -  rate_limited
+  005  trend-02-admissions-applicant-admission-rate          -  rate_limited
+  006  trend-02-admissions-applicant-admission-rate          -  rate_limited
+  007  trend-03-admissions-applications-received             -  rate_limited
+  008  trend-03-admissions-applications-received             -  rate_limited
+  009  trend-03-admissions-applications-received             -  rate_limited
+  model claude-sonnet-5-5   arm noskill
+  grader         93aff0220751
+  server         54148a3ac41c
+  tasks          3
+  trials         9
+  mean reward    1.0000        (over 2 measured)
+  solved (1.0)   2 / 2
+  not measured   7 / 9 trials (77.8%)
+        7  rate_limited - the subscription rate limit stopped the agent
+  task                                                     mean                scores  unmeasured
+  trend-01-admissions-admitted-student-enrollment-rate    1.000             1.00 1.00           1
+  trend-02-admissions-applicant-admission-rate                -                     -           3
+  trend-03-admissions-applications-received                   -                     -           3
+[exit 0]

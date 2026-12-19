@@ -14,7 +14,7 @@ To stop: press Ctrl+C in that PowerShell window.
 
 Dependencies/Downloads:
 
-Install Docker Desktop, uv, Node.js and Claude Code. For Harbor, also run uv tool install harbor and, on Windows, update WSL (wsl --update).
+Install Docker Desktop, uv, Node.js and Claude Code.
 
 Run cp .env.example .env, then fill in their own token (from claude setup-token; needs a paid Claude plan) and the data-server URL. The URL should come from Rupen (the repo owner), not from you.
 
